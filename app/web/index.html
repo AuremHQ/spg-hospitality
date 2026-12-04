@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="SPG Hospitality — restaurants and hotels in Delhi, booked in one place.">
+
+  <!-- PWA -->
+  <meta name="theme-color" content="#002E50">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SPG">
+  <link rel="apple-touch-icon" href="icons/icon-192.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+
+  <title>SPG Hospitality</title>
+
+  <style>
+    /* Splash while Flutter boots: navy background, gold SPG wordmark. */
+    body {
+      margin: 0;
+      background: #002E50;
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+    #splash {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      color: #FAF9F5;
+    }
+    #splash .mark {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: 8px;
+      color: #FAF9F5;
+    }
+    #splash .sub {
+      margin-top: 4px;
+      font-size: 13px;
+      letter-spacing: 7px;
+      color: #D4AF6A;
+      font-family: system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <div class="mark">SPG</div>
+    <div class="sub">HOSPITALITY</div>
+  </div>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+name: spg_hospitality
+description: "SPG Hospitality — Delhi restaurant + hotel booking app (Flutter PWA). Phase 1: restaurant discovery (search, filters, detail with hours, offers and menu)."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  image_picker: ^1.1.2
+  shared_preferences: ^2.2.2
+  socket_io_client: ^2.0.3
+  web: ^1.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
