@@ -1,8 +1,9 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>SPG Hospitality — Super Admin</title>
 <style>
   :root { --navy:#002E50; --gold:#B08D3E; --cream:#FAF9F5; --text:#1A2B3C; --error:#B42318; }
@@ -18,23 +19,23 @@
   .ok { color:#1E7B4D; margin-top:12px; min-height:20px; }
   .foot { margin-top:24px; font-size:13px; color:#6B7A8A; text-align:center; }
 </style>
-</head>
+<meta content="website" property="og:type"/></head>
 <body>
 <div class="card">
-  <h1>SPG Hospitality</h1>
-  <p class="sub">Super Admin — sign in</p>
-  <form id="login">
-    <label for="email">Email</label>
-    <input id="email" type="email" required autocomplete="username" />
-    <label for="password">Password</label>
-    <input id="password" type="password" required autocomplete="current-password" />
-    <label for="totp">2FA code (authenticator app)</label>
-    <input id="totp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" />
-    <button type="submit">Sign in</button>
-    <div class="error" id="error"></div>
-    <div class="ok" id="ok"></div>
-  </form>
-  <div class="foot">Questions? Sales@spghospitality.com</div>
+<h1>SPG Hospitality</h1>
+<p class="sub">Super Admin — sign in</p>
+<form id="login">
+<label for="email">Email</label>
+<input autocomplete="username" id="email" required="" type="email"/>
+<label for="password">Password</label>
+<input autocomplete="current-password" id="password" required="" type="password"/>
+<label for="totp">2FA code (authenticator app)</label>
+<input autocomplete="one-time-code" id="totp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required="" type="text"/>
+<button type="submit">Sign in</button>
+<div class="error" id="error"></div>
+<div class="ok" id="ok"></div>
+</form>
+<div class="foot">Questions? Sales@spghospitality.com</div>
 </div>
 <script>
   const api = (window.SPG_API_URL || '') + '/api/v1';
