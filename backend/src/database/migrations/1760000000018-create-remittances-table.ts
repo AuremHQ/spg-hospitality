@@ -2,7 +2,6 @@ import { MigrationInterface, QueryRunner, Table } from 'typeorm';
 
 export class CreateRemittance1760000000018 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
     await queryRunner.createTable(
       new Table({
         name: 'remittances',
@@ -12,7 +11,7 @@ export class CreateRemittance1760000000018 implements MigrationInterface {
             type: 'uuid',
             isPrimary: true,
             generationStrategy: 'uuid',
-            default: 'uuid_generate_v4()',
+            default: 'gen_random_uuid()',
             isNullable: false,
           },
           { name: 'commission_id', type: 'uuid', isNullable: false },
@@ -21,8 +20,8 @@ export class CreateRemittance1760000000018 implements MigrationInterface {
           { name: 'status', type: 'varchar', length: '40', isNullable: false, default: "'due'" },
           { name: 'remitted_at', type: 'timestamptz', isNullable: true },
           { name: 'approved_at', type: 'timestamptz', isNullable: true },
-          { name: 'created_at', type: 'timestamptz', isNullable: false },
-          { name: 'updated_at', type: 'timestamptz', isNullable: false },
+          { name: 'created_at', type: 'timestamptz', default: 'now()', isNullable: false },
+          { name: 'updated_at', type: 'timestamptz', default: 'now()', isNullable: false },
         ],
         foreignKeys: [
           {

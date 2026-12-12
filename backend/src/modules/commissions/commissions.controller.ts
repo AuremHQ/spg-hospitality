@@ -5,7 +5,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { CommissionsService } from './commissions.service';
-import type { ListCommissionsDto, UpdateCommissionSettingsDto } from './dto/commission.dto';
+import { ListCommissionsDto, UpdateCommissionSettingsDto } from './dto/commission.dto';
 
 /** Model A commissions — blueprint §7, §18. */
 @Controller('commissions')

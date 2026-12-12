@@ -1,13 +1,7 @@
-import {
-  Inject,
-  Injectable,
-  Logger,
-  OnModuleDestroy,
-  OnModuleInit,
-} from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Worker } from 'bullmq';
 import Redis from 'ioredis';
-import { REDIS_CLIENT } from '../auth/tokens';
+import { BULLMQ_REDIS } from '../auth/tokens';
 import { WORKER_QUEUE_NAME, WorkerQueue } from './worker.queue';
 import { WorkerService } from './worker.service';
 
@@ -41,7 +35,7 @@ export class WorkerProcessor implements OnModuleInit, OnModuleDestroy {
   private worker: Worker | null = null;
 
   constructor(
-    @Inject(REDIS_CLIENT) private readonly redis: Redis | null,
+    @Inject(BULLMQ_REDIS) private readonly redis: Redis | null,
     private readonly service: WorkerService,
   ) {}
 

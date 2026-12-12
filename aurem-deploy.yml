@@ -1,0 +1,42 @@
+# SPG Hospitality — how Aurem Deploy builds and runs this repo.
+#
+# Why this file exists: the deployer's defaults match ORA's layout
+# (React frontend + Python FastAPI backend). SPG is different —
+# Flutter PWA frontend + NestJS backend — so without this file the
+# deployer guesses wrong and the deploy fails. Read the deployer's
+# own code before changing this: deployer/aurem_deploy/projects.py
+# (RepoConfig) and pipeline.py (frontend-build always runs npm
+# install first, backend has NO build step — the build is chained
+# into `backend.start`, which runs through `bash -c`).
+#
+# Verified against the live deployer code (Dec 9, 2026):
+#  - frontend: pipeline runs `npm ci` (lockfile present) then this
+#    build command, then copies `output` into the versioned frontend
+#    dir. `app/package.json` exists only so that npm step succeeds
+#    (zero dependencies); the real build is `flutter build web`.
+#    Flutter MUST be installed on the VPS or this step fails.
+#  - backend: pipeline only syncs the code and starts it — there is
+#    no build step. So `start` chains: install deps, compile
+#    TypeScript, run pending migrations (idempotent — applied ones
+#    are skipped), then start Node on the deployer's port. `dist/`
+#    is gitignored, so it must be built on the VPS every time.
+#    Node 22 MUST be installed on the VPS.
+#  - health_path: the deployer's gate needs HTTP 200 AND a JSON body
+#    with `ok: true`. SPG's readiness endpoint is /api/v1/health/ready
+#    (200 only when Postgres AND Redis are up; 503 otherwise) and the
+#    backend now returns `ok` in its health body for this gate.
+#  - requirements: no requirements.txt exists in backend/, so the
+#    deployer skips the pip install step. Do NOT set this to
+#    package.json — pip would try to install it and fail.
+#  - env vars the backend refuses to boot without (set them in the
+#    Aurem Deploy dashboard for this project BEFORE pressing Deploy):
+#    DATABASE_URL, REDIS_URL, JWT_SECRET, JWT_REFRESH_SECRET.
+#    A Postgres database + Redis for SPG must exist on the VPS first.
+frontend:
+  dir: app
+  build: flutter build web --release
+  output: build/web
+backend:
+  dir: backend
+  start: npm ci && npm run build && npm run migration:run && PORT={port} node dist/main
+  health_path: /api/v1/health/ready

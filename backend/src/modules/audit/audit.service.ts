@@ -63,6 +63,9 @@ export const KNOWN_PUBLIC_ROUTES: { method: string; path: string }[] = [
   { method: 'GET', path: '/api/v1/health/ready' },
   { method: 'POST', path: '/api/v1/auth/send-otp' },
   { method: 'POST', path: '/api/v1/auth/verify-otp' },
+  // PIN login (Item 4, Dec 5 2026) — public by design, same as OTP was.
+  { method: 'POST', path: '/api/v1/auth/register' },
+  { method: 'POST', path: '/api/v1/auth/login' },
   { method: 'POST', path: '/api/v1/auth/refresh' },
   { method: 'POST', path: '/api/v1/auth/admin/login' },
   { method: 'GET', path: '/api/v1/restaurants' },

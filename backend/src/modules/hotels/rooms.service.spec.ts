@@ -193,6 +193,19 @@ describe('RoomsService', () => {
       });
     });
 
+    it('matches availability rows whose date came back as a Date (real Postgres)', async () => {
+      // node-postgres parses a Postgres `date` column into a JS Date, not
+      // the string the entity declares. Before the Item 3 fix this quoted
+      // 404 on every date even with rows present.
+      availability.find.mockResolvedValue([
+        { roomId: 'r-1', date: new Date('2027-02-01T00:00:00.000Z'), roomsFree: 3 },
+        { roomId: 'r-1', date: new Date('2027-02-02T00:00:00.000Z'), roomsFree: 3 },
+      ]);
+      const quote = await service.quoteStay('h-1', 'r-1', '2027-02-01', '2027-02-03', 1);
+      expect(quote.totalPrice).toBe(10000);
+      expect(quote.nights).toBe(2);
+    });
+
     it('multiplies the stay by the rooms requested', async () => {
       availability.find.mockResolvedValue([
         { roomId: 'r-1', date: '2027-02-01', roomsFree: 3 },

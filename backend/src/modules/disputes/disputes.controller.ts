@@ -4,7 +4,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
-import type { ResolveDisputeDto } from './dto/dispute.dto';
+import { ResolveDisputeDto } from './dto/dispute.dto';
 import { DisputesService } from './disputes.service';
 
 /** Disputes — evidence only, the API never decides who is right (§6). */

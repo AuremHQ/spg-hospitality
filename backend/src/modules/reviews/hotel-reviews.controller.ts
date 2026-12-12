@@ -14,8 +14,8 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
-import type { CreateHotelReviewDto } from './dto/create-hotel-review.dto';
-import type { ReplyReviewDto } from './dto/reply-review.dto';
+import { CreateHotelReviewDto } from './dto/create-hotel-review.dto';
+import { ReplyReviewDto } from './dto/reply-review.dto';
 import { REVIEWS_PAGE_SIZE, ReviewsService } from './reviews.service';
 
 function parsePage(query: string | undefined, fallback: number): number {

@@ -62,38 +62,51 @@ class HelpScreen extends StatelessWidget {
                   style: SpgTokens.bodyMuted,
                 ),
                 const SizedBox(height: SpgTokens.gapMedium),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
-                    Icons.email_outlined,
-                    color: SpgTokens.navy,
-                  ),
-                  title: const Text(supportEmail),
-                  subtitle: const Text('Email us any time'),
-                  onTap: () => _open('mailto:$supportEmail'),
-                ),
-                if (supportPhone.isNotEmpty)
-                  ListTile(
+                // ListTile paints its ink on the nearest Material, so
+                // it needs its own transparent Material inside this
+                // decorated card, or Flutter asserts in debug/tests
+                // that the splash would be invisible.
+                Material(
+                  color: Colors.transparent,
+                  child: ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(
-                      Icons.phone_outlined,
+                      Icons.email_outlined,
                       color: SpgTokens.navy,
                     ),
-                    title: Text(supportPhone),
-                    subtitle: const Text('Call support'),
-                    onTap: () => _open('tel:$supportPhone'),
+                    title: const Text(supportEmail),
+                    subtitle: const Text('Email us any time'),
+                    onTap: () => _open('mailto:$supportEmail'),
+                  ),
+                ),
+                if (supportPhone.isNotEmpty)
+                  Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(
+                        Icons.phone_outlined,
+                        color: SpgTokens.navy,
+                      ),
+                      title: Text(supportPhone),
+                      subtitle: const Text('Call support'),
+                      onTap: () => _open('tel:$supportPhone'),
+                    ),
                   )
                 else
-                  const ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      Icons.phone_outlined,
-                      color: SpgTokens.muted,
-                    ),
-                    title: Text('Support number coming soon — email us'),
-                    subtitle: Text(
-                      'Our support phone number is not set up yet. '
-                      'Email us and we will get back to you.',
+                  const Material(
+                    color: Colors.transparent,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.phone_outlined,
+                        color: SpgTokens.muted,
+                      ),
+                      title: Text('Support number coming soon — email us'),
+                      subtitle: Text(
+                        'Our support phone number is not set up yet. '
+                        'Email us and we will get back to you.',
+                      ),
                     ),
                   ),
               ],

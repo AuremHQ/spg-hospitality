@@ -45,6 +45,8 @@ void main() {
       final api = FakeDriverApi();
       await pumpTrip(tester, api, 't-live');
 
+      await tester.ensureVisible(find.text('SOS — I need help'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('SOS — I need help'));
       await tester.pumpAndSettle();
       expect(find.text('Send SOS?'), findsOneWidget);
@@ -73,6 +75,8 @@ void main() {
       await pumpTrip(tester, api, 't-upcoming');
 
       expect(find.text('Cancel trip'), findsOneWidget);
+      await tester.ensureVisible(find.text('Cancel trip'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel trip'));
       await tester.pumpAndSettle();
       expect(find.text('Cancel this trip?'), findsOneWidget);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spg_hospitality/design_tokens.dart';
 import 'package:spg_hospitality/models/offer_loyalty_model.dart';
@@ -102,6 +103,13 @@ void main() {
       final api = FakeOffersApi();
       await pumpReferrals(tester, api);
 
+      // The headless test browser has no real clipboard, so the
+      // platform channel is answered here; the screen's own logic
+      // (copy, then confirm) is what is under test.
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async => null,
+      );
       await tester.tap(find.text('Copy code'));
       await tester.pumpAndSettle();
       expect(find.text('Code copied'), findsOneWidget);

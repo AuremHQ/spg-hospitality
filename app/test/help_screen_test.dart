@@ -39,16 +39,28 @@ void main() {
         (tester) async {
       await pumpHelp(tester);
 
-      expect(find.text('How do I book a table?'), findsOneWidget);
-      expect(find.text('How do I join a walk-in waitlist?'), findsOneWidget);
-      expect(find.text('How do I pay?'), findsOneWidget);
-      expect(find.text('Does SPG take a cut of my food bill?'), findsOneWidget);
-      expect(find.text('How do I call the restaurant?'), findsOneWidget);
-      expect(find.text('How do I pay for a hotel?'), findsOneWidget);
+      // The FAQ is a lazily-built ListView, so each question must be
+      // scrolled into view before it exists in the tree.
+      Future<void> expectFaq(String question) async {
+        await tester.scrollUntilVisible(find.text(question), 200);
+        await tester.pumpAndSettle();
+        expect(find.text(question), findsOneWidget);
+      }
+
+      await expectFaq('How do I book a table?');
+      await expectFaq('How do I join a walk-in waitlist?');
+      await expectFaq('How do I pay?');
+      await expectFaq('Does SPG take a cut of my food bill?');
+      await expectFaq('How do I call the restaurant?');
+      await expectFaq('How do I pay for a hotel?');
       // The hotel-payment answer says plainly it is not decided yet.
+      await tester.scrollUntilVisible(
+        find.textContaining('Not decided yet'),
+        200,
+      );
+      await tester.pumpAndSettle();
       expect(find.textContaining('Not decided yet'), findsOneWidget);
-      expect(find.text('How do I delete my account and my data?'),
-          findsOneWidget);
+      await expectFaq('How do I delete my account and my data?');
     });
 
     testWidgets('tapping the email opens a mailto link', (tester) async {

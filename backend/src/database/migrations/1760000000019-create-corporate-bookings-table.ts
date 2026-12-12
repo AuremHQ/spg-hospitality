@@ -2,7 +2,6 @@ import { MigrationInterface, QueryRunner, Table } from 'typeorm';
 
 export class CreateCorporateBooking1760000000019 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
     await queryRunner.createTable(
       new Table({
         name: 'corporate_bookings',
@@ -12,15 +11,15 @@ export class CreateCorporateBooking1760000000019 implements MigrationInterface {
             type: 'uuid',
             isPrimary: true,
             generationStrategy: 'uuid',
-            default: 'uuid_generate_v4()',
+            default: 'gen_random_uuid()',
             isNullable: false,
           },
           { name: 'company_id', type: 'uuid', isNullable: false },
           { name: 'booking_id', type: 'uuid', isNullable: false },
           { name: 'package_applied', type: 'varchar', length: '120', isNullable: true },
           { name: 'status', type: 'varchar', length: '40', isNullable: false, default: "'active'" },
-          { name: 'created_at', type: 'timestamptz', isNullable: false },
-          { name: 'updated_at', type: 'timestamptz', isNullable: false },
+          { name: 'created_at', type: 'timestamptz', default: 'now()', isNullable: false },
+          { name: 'updated_at', type: 'timestamptz', default: 'now()', isNullable: false },
         ],
         foreignKeys: [
           {

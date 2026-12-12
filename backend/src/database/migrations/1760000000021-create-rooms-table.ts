@@ -2,7 +2,6 @@ import { MigrationInterface, QueryRunner, Table } from 'typeorm';
 
 export class CreateRoom1760000000021 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
     await queryRunner.createTable(
       new Table({
         name: 'rooms',
@@ -12,7 +11,7 @@ export class CreateRoom1760000000021 implements MigrationInterface {
             type: 'uuid',
             isPrimary: true,
             generationStrategy: 'uuid',
-            default: 'uuid_generate_v4()',
+            default: 'gen_random_uuid()',
             isNullable: false,
           },
           { name: 'hotel_id', type: 'uuid', isNullable: false },
@@ -22,8 +21,8 @@ export class CreateRoom1760000000021 implements MigrationInterface {
           { name: 'max_guests', type: 'integer', isNullable: false },
           { name: 'price_per_night', type: 'integer', isNullable: false },
           { name: 'photos', type: 'jsonb', isNullable: false, default: "'[]'" },
-          { name: 'created_at', type: 'timestamptz', isNullable: false },
-          { name: 'updated_at', type: 'timestamptz', isNullable: false },
+          { name: 'created_at', type: 'timestamptz', default: 'now()', isNullable: false },
+          { name: 'updated_at', type: 'timestamptz', default: 'now()', isNullable: false },
         ],
         foreignKeys: [
           {

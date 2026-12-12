@@ -1,4 +1,6 @@
+import { Reflector } from '@nestjs/core';
 import type { JwtPayload } from '../auth/jwt.strategy';
+import { ROLES_KEY } from '../../common/decorators/roles.decorator';
 import { DriversController } from './drivers.controller';
 import type { DriversService } from './drivers.service';
 import { GuidesController } from './guides.controller';
@@ -7,6 +9,15 @@ import type { TripsService } from './trips.service';
 
 function user(sub: string, role: string): JwtPayload {
   return { sub, role };
+}
+
+/** Roles required by a controller method (the @Roles metadata). */
+function requiredRoles(target: object, method: string): string[] {
+  const reflector = new Reflector();
+  return (
+    reflector.get<string[]>(ROLES_KEY, target[method as keyof typeof target]) ??
+    []
+  );
 }
 
 describe('DriversController', () => {
@@ -43,6 +54,21 @@ describe('DriversController', () => {
     await controller.reinstate('d-1');
     expect(service.reinstateDriver).toHaveBeenCalledWith('d-1');
   });
+
+  // Item 2 403 fix: OTP sign-in always creates a `customer` user, so
+  // a brand-new driver must be able to self-register their profile.
+  it('create allows customer self-registration (Item 2 403 fix)', () => {
+    const roles = requiredRoles(DriversController.prototype, 'create');
+    expect(roles).toContain('customer');
+    expect(roles).toContain('driver');
+  });
+
+  it('update allows the customer-role owner to edit their profile', () => {
+    const roles = requiredRoles(DriversController.prototype, 'update');
+    expect(roles).toContain('customer');
+    expect(roles).toContain('driver');
+    expect(roles).toContain('super_admin');
+  });
 });
 
 describe('GuidesController', () => {
@@ -71,6 +97,20 @@ describe('GuidesController', () => {
   it('verify delegates with id + dto', async () => {
     await controller.verify('g-1', {});
     expect(service.verifyGuide).toHaveBeenCalledWith('g-1', {});
+  });
+
+  // Item 2 403 fix: same self-registration reason as drivers.
+  it('create allows customer self-registration (Item 2 403 fix)', () => {
+    const roles = requiredRoles(GuidesController.prototype, 'create');
+    expect(roles).toContain('customer');
+    expect(roles).toContain('guide');
+  });
+
+  it('update allows the customer-role owner to edit their profile', () => {
+    const roles = requiredRoles(GuidesController.prototype, 'update');
+    expect(roles).toContain('customer');
+    expect(roles).toContain('guide');
+    expect(roles).toContain('super_admin');
   });
 });
 

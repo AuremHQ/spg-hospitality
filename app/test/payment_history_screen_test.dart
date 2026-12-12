@@ -43,8 +43,8 @@ void main() {
       expect(find.text('Moets Since 1965'), findsOneWidget);
       expect(find.text('Recorded'), findsOneWidget);
       expect(find.text('₹2000'), findsOneWidget);
-      expect(find.text('Confirmed'), findsOneWidget);
-      expect(find.text('₹1200'), findsOneWidget);
+      expect(find.text('Confirmed'), findsNWidgets(2));
+      expect(find.text('₹1200'), findsNWidgets(2));
       expect(find.text('Bill total'), findsOneWidget);
       expect(find.text('₹2500'), findsOneWidget);
       expect(find.text('Still to pay'), findsOneWidget);
@@ -57,12 +57,12 @@ void main() {
       final api = FakePaymentApi();
       await pumpHistory(tester, api);
 
-      expect(find.text('₹800'), findsOneWidget);
+      expect(find.text('₹800'), findsNWidgets(2));
       expect(find.text('UTR 111122223333'), findsOneWidget);
-      expect(find.text('₹1200'), findsOneWidget);
+      expect(find.text('₹1200'), findsNWidgets(2));
       expect(find.text('UTR 444455556666'), findsOneWidget);
       expect(find.text('Pending'), findsOneWidget);
-      expect(find.text('Confirmed'), findsOneWidget);
+      expect(find.text('Confirmed'), findsNWidgets(2));
       expect(find.text('I paid'), findsOneWidget);
     });
 
@@ -70,7 +70,9 @@ void main() {
       final api = FakePaymentApi();
       await pumpHistory(tester, api);
 
-      await tester.tap(find.text('₹1200'));
+      await tester.ensureVisible(find.text('₹1200').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('₹1200').last);
       await tester.pumpAndSettle();
 
       expect(find.byType(ReceiptScreen), findsOneWidget);
@@ -109,7 +111,8 @@ void main() {
       await pumpReceipt(tester, api, 'p-2');
 
       expect(find.text('₹1200'), findsOneWidget);
-      expect(find.text('Confirmed'), findsOneWidget);
+      // Status chip + the "Confirmed" detail row (confirmed time).
+      expect(find.text('Confirmed'), findsNWidgets(2));
       expect(find.text('Moets Since 1965'), findsOneWidget);
       expect(find.text('b-fit-1'), findsOneWidget);
       expect(find.text('444455556666'), findsOneWidget);

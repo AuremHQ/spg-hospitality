@@ -4,9 +4,9 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
-import type { CreateBookingDto } from '../bookings/dto/create-booking.dto';
-import type { CreateHotelBookingDto } from '../hotel-bookings/dto/create-hotel-booking.dto';
-import type {
+import { CreateBookingDto } from '../bookings/dto/create-booking.dto';
+import { CreateHotelBookingDto } from '../hotel-bookings/dto/create-hotel-booking.dto';
+import {
   CancelTripDto,
   CreateTripDto,
   RaiseSosDto,

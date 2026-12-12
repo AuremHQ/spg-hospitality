@@ -96,6 +96,8 @@ void main() {
         onDial: dialled.add,
       );
 
+      await tester.ensureVisible(find.text('Call restaurant'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Call restaurant'));
       await tester.pumpAndSettle();
       expect(
@@ -118,6 +120,8 @@ void main() {
       final paymentApi = FakePaymentApi();
       await pumpConfirmed(tester, api, paymentApi: paymentApi);
 
+      await tester.ensureVisible(find.text('I paid'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('I paid'));
       await tester.pumpAndSettle();
 
@@ -130,6 +134,8 @@ void main() {
       final paymentApi = FakePaymentApi();
       await pumpConfirmed(tester, api, paymentApi: paymentApi);
 
+      await tester.ensureVisible(find.text('Payment history'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Payment history'));
       await tester.pumpAndSettle();
 
@@ -142,6 +148,8 @@ void main() {
       final api = FakeBookingApi();
       await pumpConfirmed(tester, api);
 
+      await tester.ensureVisible(find.text('Cancel booking'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel booking'));
       await tester.pumpAndSettle();
       // Confirm dialog shows the cancellation rule.

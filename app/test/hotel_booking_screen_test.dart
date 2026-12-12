@@ -116,6 +116,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Confirm booking — ₹7840'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm booking — ₹7840'));
       await tester.pumpAndSettle();
 

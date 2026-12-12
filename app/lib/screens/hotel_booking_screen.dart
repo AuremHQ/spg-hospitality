@@ -275,16 +275,20 @@ class _HotelBookingScreenState extends State<HotelBookingScreen> {
               ),
             ],
             const SizedBox(height: SpgTokens.gapLarge),
-            ElevatedButton(
-              onPressed: (_loadingQuote || _quote == null || _submitting)
-                  ? null
-                  : _confirmBooking,
-              child: Text(
-                _submitting
-                    ? 'Booking…'
-                    : 'Confirm booking — ₹${_quote?.totalPrice ?? ''}',
+            // No quote, no confirm button: when the price cannot be
+            // loaded there is nothing to confirm, and a disabled
+            // "Confirm booking — ₹" with no amount would be wrong.
+            if (_quote != null)
+              ElevatedButton(
+                onPressed: (_loadingQuote || _submitting)
+                    ? null
+                    : _confirmBooking,
+                child: Text(
+                  _submitting
+                      ? 'Booking…'
+                      : 'Confirm booking — ₹${_quote!.totalPrice}',
+                ),
               ),
-            ),
           ],
         ),
       ),

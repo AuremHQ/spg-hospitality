@@ -5,7 +5,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { CommissionsService } from './commissions.service';
-import type { SubmitRemittanceDto } from './dto/commission.dto';
+import { SubmitRemittanceDto } from './dto/commission.dto';
 
 /** Model A remittances — driver/guide remits SPG's commission to SPG (blueprint §7). */
 @Controller('commissions/remittances')

@@ -70,3 +70,33 @@ export function isValidDateString(value: string): boolean {
   const d = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
+
+/**
+ * Normalises a calendar date to a 'YYYY-MM-DD' string. Accepts the string
+ * itself or a JS Date (what node-postgres returns for a Postgres `date`
+ * column). Used wherever code compares an entity date against a request
+ * date string — without it `row.date === '2026-12-10'` is always false
+ * when the row came from a real database, so hotel quotes 404'd on every
+ * date even though availability rows existed (Item 3 live boot).
+ */
+export function toDateString(value: string | Date | null | undefined): string | null | undefined {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return value;
+}
+
+/** True when two calendar dates are the same day (string or Date either side). */
+export function sameDay(a: string | Date | null | undefined, b: string | Date): boolean {
+  return toDateString(a) === toDateString(b);
+}
+
+/**
+ * TypeORM column transformer for Postgres `date` columns that the entity
+ * types as `string`. node-postgres parses a `date` column into a JS Date
+ * at midnight UTC, so without this the entity's `date: string` is a lie
+ * at runtime and every `row.date === 'YYYY-MM-DD'` comparison fails.
+ * Apply as `transformer: dateStringTransformer` on the @Column.
+ */
+export const dateStringTransformer = {
+  to: (value: string | Date | null | undefined): string | null | undefined => toDateString(value),
+  from: (value: Date | string | null | undefined): string | null | undefined => toDateString(value),
+};

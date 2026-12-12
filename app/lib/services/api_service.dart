@@ -13,8 +13,9 @@ import '../models/menu_model.dart';
 import '../models/notification_model.dart';
 import '../models/offer_loyalty_model.dart';
 import '../models/payment_model.dart';
-import '../models/restaurant_model.dart';
+import '../models/restaurant_model.dart' hide Offer;
 import '../models/review_model.dart';
+import '../models/user_profile_model.dart';
 import '../models/walkin_model.dart';
 import 'booking_api.dart';
 import 'call_api.dart';
@@ -22,7 +23,9 @@ import 'driver_api.dart';
 import 'handicraft_api.dart';
 import 'hotel_api.dart';
 import 'offers_api.dart';
+import 'onboarding_service.dart';
 import 'payment_api.dart';
+import 'profile_api.dart';
 import 'restaurant_api.dart';
 import 'review_api.dart';
 import 'walkin_api.dart';
@@ -47,7 +50,8 @@ class ApiService
         HotelApi,
         DriverApi,
         OffersApi,
-        HandicraftApi {
+        HandicraftApi,
+        ProfileApi {
   ApiService._();
 
   static final ApiService instance = ApiService._();
@@ -168,44 +172,89 @@ class ApiService
     return fallback;
   }
 
-  /// POST /auth/send-otp { phone } — phone is the 10-digit Indian mobile,
-  /// sent without the +91 prefix.
-  Future<void> sendOtp(String phone) async {
+  /// POST /auth/register { phone, name, role, pin, ...profile fields }.
+  /// Guests get tokens back at once (the session is saved here);
+  /// partners register as pending_approval and get NO tokens until
+  /// super admin approves them — [RegisterResult.status] tells the
+  /// caller which one happened.
+  Future<RegisterResult> registerWithPin({
+    required String phone,
+    required String name,
+    required String role,
+    required String pin,
+    required String deviceId,
+    Map<String, dynamic>? profile,
+  }) async {
+    final requestBody = <String, dynamic>{
+      'phone': phone,
+      'name': name,
+      'role': role,
+      'pin': pin,
+      'deviceId': deviceId,
+      ...?profile,
+    };
     final response = await _sendWithRetry(
       () => _client.post(
-        Uri.parse('$baseUrl/auth/send-otp'),
+        Uri.parse('$baseUrl/auth/register'),
         headers: _headers(authed: false),
-        body: jsonEncode(<String, String>{'phone': phone}),
+        body: jsonEncode(requestBody),
       ),
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(
-        _errorMessage(response, 'Could not send the OTP. Please try again.'),
+        _errorMessage(response, 'Could not create your account. Try again.'),
       );
     }
+    final body = _decodeBody(response);
+    final data = body['data'] is Map<String, dynamic>
+        ? body['data'] as Map<String, dynamic>
+        : body;
+    final status = data['status']?.toString() ?? 'active';
+    final accessToken =
+        data['accessToken'] as String? ?? data['token'] as String?;
+    final refreshToken = data['refreshToken'] as String?;
+    final user = data['user'];
+    final userId = user is Map<String, dynamic>
+        ? user['id']?.toString()
+        : data['userId']?.toString();
+    if (accessToken != null && accessToken.isNotEmpty) {
+      await _saveSession(
+        accessToken: accessToken,
+        refreshToken: refreshToken ?? '',
+        userId: userId ?? '',
+        phone: phone,
+      );
+    }
+    return RegisterResult(
+      userId: userId ?? '',
+      role: data['role']?.toString() ?? role,
+      status: status,
+      signedIn: accessToken != null && accessToken.isNotEmpty,
+    );
   }
 
-  /// POST /auth/verify-otp { phone, otp, deviceId }.
+  /// POST /auth/login { phone, pin, deviceId }.
   /// On success stores the JWT + refresh token and the user id.
-  Future<void> verifyOtp({
+  Future<void> loginWithPin({
     required String phone,
-    required String otp,
+    required String pin,
     required String deviceId,
   }) async {
+    final requestBody = <String, String>{
+      'phone': phone,
+      'pin': pin,
+      'deviceId': deviceId,
+    };
     final response = await _sendWithRetry(
       () => _client.post(
-        Uri.parse('$baseUrl/auth/verify-otp'),
+        Uri.parse('$baseUrl/auth/login'),
         headers: _headers(authed: false),
-        body: jsonEncode(<String, String>{
-          'phone': phone,
-          'otp': otp,
-          'deviceId': deviceId,
-        }),
+        body: jsonEncode(requestBody),
       ),
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(
-        _errorMessage(response, 'That OTP did not work. Please try again.'),
+        _errorMessage(response, 'That PIN did not work. Please try again.'),
       );
     }
     final body = _decodeBody(response);
@@ -1267,6 +1316,57 @@ class ApiService
     return _decodeBody(response);
   }
 
+  /// Authed PATCH with a JSON body; same error rules as [_getAuthed].
+  Future<Map<String, dynamic>> _patchAuthed(
+    String path, {
+    Map<String, dynamic>? body,
+    String fallback = 'Something went wrong.',
+  }) async {
+    final response = await _sendWithRetry(
+      () => _client.patch(
+        Uri.parse('$baseUrl$path'),
+        headers: _headers(),
+        body: body == null ? null : jsonEncode(body),
+      ),
+    );
+    if (response.statusCode == 401) {
+      await signOut();
+      throw const ApiException('Your session expired. Please sign in again.');
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException(_errorMessage(response, fallback));
+    }
+    return _decodeBody(response);
+  }
+
+  /// GET /users/me — the signed-in user's profile (blueprint §4,
+  /// §11; Item 2). The backend returns the profile under `data`.
+  @override
+  Future<UserProfile> getMyProfile() async {
+    final body = await _getAuthed(
+      '/users/me',
+      fallback: 'Could not load your profile.',
+    );
+    return UserProfile.fromJson(
+      _dataMap(body, 'Could not load your profile.'),
+    );
+  }
+
+  /// PATCH /users/me — saves the onboarding profile on the backend
+  /// for every role (Guest, Guide, Driver, Company). The backend
+  /// returns the saved profile under `data`.
+  @override
+  Future<UserProfile> updateMyProfile(OnboardingProfile profile) async {
+    final body = await _patchAuthed(
+      '/users/me',
+      body: profile.toProfileBody(),
+      fallback: 'Could not save your profile.',
+    );
+    return UserProfile.fromJson(
+      _dataMap(body, 'Could not save your profile.'),
+    );
+  }
+
   /// List payloads: accepts `data: {items, meta}` (customer-facing
   /// endpoints) AND a bare array (admin endpoints / older drafts).
   /// A bare-list read against the real backend returned an empty list
@@ -1345,6 +1445,49 @@ class ApiService
     );
     final data = _dataMap(body, 'Could not load this profile.');
     return DriverGuide.fromJson(<String, dynamic>{...data, 'type': type});
+  }
+
+  /// POST /drivers — creates the signed-in driver's profile
+  /// (CreateDriverDto: name required; vehicle fields, rate, UPI id
+  /// optional). Returns the created profile id.
+  ///
+  /// Self-registration (Item 2, Dec 5 2026): any signed-in user may
+  /// create their own driver profile — PIN sign-in always creates a
+  /// `customer` user, so the old `@Roles('driver')` gate 403d every
+  /// brand-new driver. Verification stays admin-gated.
+  Future<String?> createDriverProfile(
+    Map<String, dynamic> body,
+  ) async {
+    final responseBody = await _postAuthed(
+      '/drivers',
+      body: body,
+      fallback: 'Could not save the driver profile.',
+    );
+    final data = responseBody['data'];
+    if (data is Map<String, dynamic>) {
+      return data['id']?.toString();
+    }
+    return null;
+  }
+
+  /// POST /guides — creates the signed-in guide's profile
+  /// (CreateGuideDto: name required; languages, areas, themes,
+  /// rate, UPI id optional). Same self-registration rule as
+  /// [createDriverProfile]: a fresh PIN user is `customer` and may
+  /// still create their own guide profile.
+  Future<String?> createGuideProfile(
+    Map<String, dynamic> body,
+  ) async {
+    final responseBody = await _postAuthed(
+      '/guides',
+      body: body,
+      fallback: 'Could not save the guide profile.',
+    );
+    final data = responseBody['data'];
+    if (data is Map<String, dynamic>) {
+      return data['id']?.toString();
+    }
+    return null;
   }
 
   /// POST /trips.
@@ -1596,4 +1739,24 @@ class ApiException implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// What POST /auth/register returned. Guests sign in at once
+/// ([signedIn] is true); partners wait for admin approval
+/// ([status] is `pending_approval`, [signedIn] is false) and cannot
+/// sign in until they are approved.
+class RegisterResult {
+  const RegisterResult({
+    required this.userId,
+    required this.role,
+    required this.status,
+    required this.signedIn,
+  });
+
+  final String userId;
+  final String role;
+  final String status;
+  final bool signedIn;
+
+  bool get pendingApproval => status == 'pending_approval';
 }

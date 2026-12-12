@@ -3,7 +3,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { DiscoveryService } from './discovery.service';
-import type { RejectDto } from './dto/reject.dto';
+import { RejectDto } from './dto/reject.dto';
 
 /**
  * Admin approval queues — super_admin only (Phase 0 JWT + RolesGuard).

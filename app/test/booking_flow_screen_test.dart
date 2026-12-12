@@ -47,6 +47,8 @@ void main() {
       expect(find.text('FIT'), findsNothing);
 
       // Direct needs no guest details: Continue goes to step 2.
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(find.text('Step 2 of 3 — Pick type, date and time'),
@@ -65,11 +67,15 @@ void main() {
       expect(find.text('Guest name'), findsOneWidget);
       expect(find.text('Guest phone number'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pump();
       expect(find.text('Enter the guest name.'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField).first, 'Ravi Kumar');
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pump();
       expect(
@@ -78,6 +84,8 @@ void main() {
       );
 
       await tester.enterText(find.byType(TextField).last, '9811000000');
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(find.text('Step 2 of 3 — Pick type, date and time'),
@@ -88,6 +96,8 @@ void main() {
         (tester) async {
       final api = FakeBookingApi();
       await pumpFlow(tester, api);
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -99,15 +109,23 @@ void main() {
       expect(find.text('7:00 PM'), findsOneWidget);
       expect(find.text('8:00 PM'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('7:00 PM'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('7:00 PM'));
       await tester.pump();
       // Nothing selected: Continue still asks for a slot.
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pump();
       expect(find.text('Pick a time slot first.'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('8:00 PM'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('8:00 PM'));
       await tester.pump();
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(find.text('Step 3 of 3 — Confirm your booking'),
@@ -118,6 +136,8 @@ void main() {
         (tester) async {
       final api = FakeBookingApi();
       await pumpFlow(tester, api);
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -129,7 +149,10 @@ void main() {
       expect(find.textContaining('may need restaurant approval'),
           findsOneWidget);
       // No large-group warning at the default size of 10.
-      expect(find.textContaining('Large party'), findsNothing);
+      expect(
+        find.textContaining('Large party — more than 10 guests'),
+        findsNothing,
+      );
 
       await tester.tap(find.byTooltip('More guests'));
       await tester.pump();
@@ -141,6 +164,8 @@ void main() {
         (tester) async {
       final api = FakeBookingApi();
       await pumpFlow(tester, api);
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -157,14 +182,20 @@ void main() {
     testWidgets('confirm summary then creates the booking', (tester) async {
       final api = FakeBookingApi();
       await pumpFlow(tester, api);
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('FIT'));
       await tester.pumpAndSettle();
       await pickDefaultDate(tester);
+      await tester.ensureVisible(find.text('8:00 PM'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('8:00 PM'));
       await tester.pump();
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -176,6 +207,8 @@ void main() {
       expect(find.text('A la carte'), findsOneWidget);
       expect(find.text('Confirm booking'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Confirm booking'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm booking'));
       await tester.pumpAndSettle();
 
@@ -199,15 +232,23 @@ void main() {
       final api = FakeBookingApi()
         ..throwOnCreate = 'That time just got booked. Pick another time.';
       await pumpFlow(tester, api);
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('FIT'));
       await tester.pumpAndSettle();
       await pickDefaultDate(tester);
+      await tester.ensureVisible(find.text('8:00 PM'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('8:00 PM'));
       await tester.pump();
+      await tester.ensureVisible(find.text('Continue'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Confirm booking'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm booking'));
       await tester.pumpAndSettle();

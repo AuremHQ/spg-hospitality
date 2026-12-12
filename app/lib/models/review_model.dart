@@ -196,7 +196,10 @@ class ReviewPage {
   /// (bare-list shape) instead of from every review.
   final bool averageIsExact;
 
-  bool get hasMore => items.length < total;
+  /// True when another page exists after this one. Based on the page
+  /// number, not on this page's item count — a short last page (or
+  /// an empty one) must not keep "Load more" on screen forever.
+  bool get hasMore => page * limit < total;
 
   /// "4.2" — one decimal, or "" when there is no average.
   String get averageLabel =>

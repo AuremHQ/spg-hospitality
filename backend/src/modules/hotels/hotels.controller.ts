@@ -6,9 +6,9 @@ import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guar
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { HotelsService } from './hotels.service';
-import type { CreateHotelDto, UpdateHotelDto } from './dto/create-hotel.dto';
-import type { ListHotelsDto } from './dto/list-hotels.dto';
-import type { RejectDto } from './dto/room.dto';
+import { CreateHotelDto, UpdateHotelDto } from './dto/create-hotel.dto';
+import { ListHotelsDto } from './dto/list-hotels.dto';
+import { RejectDto } from './dto/room.dto';
 
 /** Hotel listings — blueprint §8, §18. List + detail are public (approved only). */
 @Controller('hotels')

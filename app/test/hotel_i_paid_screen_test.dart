@@ -53,7 +53,7 @@ void main() {
       expect(find.text('Total for your stay'), findsOneWidget);
       expect(find.text('₹7840'), findsOneWidget);
       expect(
-        find.textContaining('scan the hotel\'s own QR code'),
+        find.textContaining('scanning the hotel\'s own QR code'),
         findsOneWidget,
       );
       // No restaurant payment history in hotel mode.
@@ -82,6 +82,10 @@ void main() {
         find.byType(TextFormField).last,
         '123456789012',
       );
+      await tester.ensureVisible(find.text('Record payment'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Record payment'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Record payment'));
       await tester.pumpAndSettle();
 
@@ -114,6 +118,8 @@ void main() {
         '7840',
       );
       await tester.enterText(find.byType(TextFormField).last, '123');
+      await tester.ensureVisible(find.text('Record payment'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Record payment'));
       await tester.pump();
 

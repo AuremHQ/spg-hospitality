@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:js_interop';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:web/web.dart' as web;
@@ -47,7 +48,7 @@ class BeepService {
     try {
       _context ??= web.AudioContext();
       if (_context!.state == 'suspended') {
-        unawaited(_context!.resume());
+        unawaited(_context!.resume().toDart);
       }
       // Silent blip: opens the audio path without making a sound.
       _playTone(440, 0.01, 0.0);
@@ -74,7 +75,7 @@ class BeepService {
     if (_context == null) return;
     try {
       if (_context!.state == 'suspended') {
-        await _context!.resume();
+        await _context!.resume().toDart;
       }
       _playTone(880, 0.15, 0.0);
       _playTone(1174, 0.15, 0.16);

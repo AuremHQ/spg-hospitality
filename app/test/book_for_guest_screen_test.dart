@@ -47,12 +47,16 @@ void main() {
         find.byType(TextFormField).at(5),
         'Connaught Place',
       );
+      await tester.ensureVisible(find.text('Confirm — ₹800'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm — ₹800'));
       await tester.pumpAndSettle();
 
       // Booking created: the trip detail opens with the driver name.
       expect(find.text('Ravi Kumar'), findsWidgets);
-      expect(find.text('Pending'), findsOneWidget);
+      // "Pending" shows twice on purpose: the status line in the
+      // detail card and the current step in the status stepper.
+      expect(find.text('Pending'), findsNWidgets(2));
       final request = api.lastBookingRequest!;
       expect(request.guestName, 'Asha Mehta');
       expect(request.guestPhone, '9811000000');
@@ -74,6 +78,8 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(0), 'Asha Mehta');
       await tester.enterText(find.byType(TextFormField).at(1), '9811000000');
+      await tester.ensureVisible(find.text('Confirm — ₹1500'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm — ₹1500'));
       await tester.pumpAndSettle();
 
@@ -89,6 +95,8 @@ void main() {
       final api = FakeDriverApi();
       await pumpBook(tester, api);
 
+      await tester.ensureVisible(find.text('Confirm — ₹800'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm — ₹800'));
       await tester.pump();
       expect(find.text('Enter the guest’s name'), findsOneWidget);
@@ -97,6 +105,8 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(0), 'Asha Mehta');
       await tester.enterText(find.byType(TextFormField).at(1), '9811');
+      await tester.ensureVisible(find.text('Confirm — ₹800'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm — ₹800'));
       await tester.pump();
       expect(find.text('Enter a 10-digit phone number'), findsOneWidget);

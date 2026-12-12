@@ -6,7 +6,7 @@ import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guar
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { DriversService } from './drivers.service';
-import type {
+import {
   CreateGuideDto,
   RejectDriverDto,
   UpdateGuideDto,
@@ -19,8 +19,14 @@ import type {
 export class GuidesController {
   constructor(private readonly drivers: DriversService) {}
 
+  /**
+   * A guide creates their own profile (one per user). Same
+   * self-registration fix as drivers (Item 2, Dec 5 2026): OTP
+   * sign-in creates a `customer` user, so requiring the `guide`
+   * role 403s every brand-new guide. Verification stays admin-gated.
+   */
   @Post()
-  @Roles('guide')
+  @Roles('customer', 'guide')
   async create(
     @Body() dto: CreateGuideDto,
     @CurrentUser() user: JwtPayload,
@@ -47,7 +53,7 @@ export class GuidesController {
   }
 
   @Patch(':id')
-  @Roles('guide', 'super_admin')
+  @Roles('customer', 'guide', 'super_admin')
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateGuideDto,

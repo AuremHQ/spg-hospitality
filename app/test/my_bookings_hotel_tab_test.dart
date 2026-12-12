@@ -30,7 +30,7 @@ void main() {
 
       expect(find.text('The Grand CP'), findsOneWidget);
       expect(find.text('Deluxe Room'), findsOneWidget);
-      expect(find.text('HOTEL'), findsOneWidget);
+      expect(find.text('HOTEL'), findsNWidgets(2)); // one badge per hotel booking (upcoming + past)
       expect(find.text('₹7840'), findsOneWidget);
       expect(find.text('Confirmed'), findsOneWidget);
       // The past hotel booking is in the same list (no Upcoming/Past
@@ -53,14 +53,14 @@ void main() {
 
       await tester.tap(find.text('Hotels'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel booking').first());
+      await tester.tap(find.text('Cancel booking').first);
       await tester.pumpAndSettle();
 
       expect(
         find.text('Free until 2 days before check-in.'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Cancel booking').last());
+      await tester.tap(find.text('Cancel booking').last);
       await tester.pumpAndSettle();
 
       expect(find.text('Hotel booking cancelled'), findsOneWidget);

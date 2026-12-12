@@ -4,7 +4,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
-import type { RecordPaymentDto } from './dto/record-payment.dto';
+import { RecordPaymentDto } from './dto/record-payment.dto';
 import { PaymentsService } from './payments.service';
 
 /** QR-direct payment records — blueprint §6, §11. No gateway, no cards. */

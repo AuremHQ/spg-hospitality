@@ -2,7 +2,6 @@ import { MigrationInterface, QueryRunner, Table } from 'typeorm';
 
 export class CreateGuide1760000000010 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
     await queryRunner.createTable(
       new Table({
         name: 'guides',
@@ -12,7 +11,7 @@ export class CreateGuide1760000000010 implements MigrationInterface {
             type: 'uuid',
             isPrimary: true,
             generationStrategy: 'uuid',
-            default: 'uuid_generate_v4()',
+            default: 'gen_random_uuid()',
             isNullable: false,
           },
           { name: 'user_id', type: 'uuid', isNullable: false },
@@ -34,8 +33,8 @@ export class CreateGuide1760000000010 implements MigrationInterface {
           { name: 'rating', type: 'decimal', precision: 3, scale: 2, isNullable: true },
           { name: 'trips_completed', type: 'integer', isNullable: false, default: '0' },
           { name: 'status', type: 'varchar', length: '40', isNullable: false, default: "'active'" },
-          { name: 'created_at', type: 'timestamptz', isNullable: false },
-          { name: 'updated_at', type: 'timestamptz', isNullable: false },
+          { name: 'created_at', type: 'timestamptz', default: 'now()', isNullable: false },
+          { name: 'updated_at', type: 'timestamptz', default: 'now()', isNullable: false },
         ],
         foreignKeys: [
           {

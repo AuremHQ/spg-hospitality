@@ -1,4 +1,11 @@
-import { HttpException, HttpStatus, Injectable, NestMiddleware } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NestMiddleware,
+  Optional,
+} from '@nestjs/common';
 import { NextFunction, Request, Response } from 'express';
 
 export interface RateLimitWindow {
@@ -6,10 +13,20 @@ export interface RateLimitWindow {
   resetAt: number;
 }
 
+/** DI tokens for the rate-limit tunables (no provider registered = defaults). */
+export const RATE_LIMIT = 'RATE_LIMIT';
+export const RATE_LIMIT_WINDOW_MS = 'RATE_LIMIT_WINDOW_MS';
+
 /**
  * Fixed-window in-memory rate limiter (stops OTP spam, blueprint §18).
  * Keyed per IP + route. For multi-instance prod this moves to Redis —
  * the interface stays the same.
+ *
+ * NOTE: the constructor params are @Optional() @Inject() tokens, NOT plain
+ * defaults — Nest tries to resolve plain constructor params as DI tokens
+ * and boot fails with "can't resolve dependencies of RateLimitMiddleware"
+ * (the app never booted with plain defaults; caught by the Item 3 live
+ * boot). Direct `new RateLimitMiddleware(3, 60_000)` in tests still works.
  */
 @Injectable()
 export class RateLimitMiddleware implements NestMiddleware {
@@ -17,7 +34,10 @@ export class RateLimitMiddleware implements NestMiddleware {
   private readonly limit: number;
   private readonly windowMs: number;
 
-  constructor(limit = 60, windowMs = 60_000) {
+  constructor(
+    @Optional() @Inject(RATE_LIMIT) limit = 60,
+    @Optional() @Inject(RATE_LIMIT_WINDOW_MS) windowMs = 60_000,
+  ) {
     this.limit = limit;
     this.windowMs = windowMs;
   }

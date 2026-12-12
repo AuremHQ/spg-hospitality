@@ -134,6 +134,9 @@ void main() {
       // Seeded drivers have no insurance expiry, so the button is live.
       final button = find.text('Book Ravi Kumar for your guest');
       expect(button, findsOneWidget);
+      // The button sits below the fold in the 800x600 test viewport —
+      // scroll it into view before tapping.
+      await tester.ensureVisible(button);
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(find.text('Guest name'), findsOneWidget);
