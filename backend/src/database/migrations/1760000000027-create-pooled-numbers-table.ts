@@ -2,7 +2,6 @@ import { MigrationInterface, QueryRunner, Table } from 'typeorm';
 
 export class CreatePooledNumbers1760000000027 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
     await queryRunner.createTable(
       new Table({
         name: 'pooled_numbers',
@@ -12,7 +11,7 @@ export class CreatePooledNumbers1760000000027 implements MigrationInterface {
             type: 'uuid',
             isPrimary: true,
             generationStrategy: 'uuid',
-            default: 'uuid_generate_v4()',
+            default: 'gen_random_uuid()',
             isNullable: false,
           },
           { name: 'number', type: 'varchar', length: '15', isNullable: false, isUnique: true },
@@ -31,8 +30,8 @@ export class CreatePooledNumbers1760000000027 implements MigrationInterface {
             isNullable: false,
             default: "'available'",
           },
-          { name: 'created_at', type: 'timestamptz', isNullable: false },
-          { name: 'updated_at', type: 'timestamptz', isNullable: false },
+          { name: 'created_at', type: 'timestamptz', default: 'now()', isNullable: false },
+          { name: 'updated_at', type: 'timestamptz', default: 'now()', isNullable: false },
         ],
         foreignKeys: [
           {

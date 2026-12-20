@@ -111,7 +111,7 @@ void main() {
       expect(booking.statusLabel, 'En route');
       expect(booking.isLive, isTrue);
       expect(booking.isCancellable, isFalse);
-      expect(booking.paymentNote, contains('paid direct'));
+      expect(booking.paymentNote, contains('directly to your driver'));
       expect(booking.paymentNote, contains('not on the restaurant bill'));
     });
 

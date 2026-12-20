@@ -16,7 +16,7 @@ import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guar
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { RoomsService } from './rooms.service';
-import type {
+import {
   CreateRoomDto,
   SetAvailabilityDto,
   SetAvailabilityRangeDto,

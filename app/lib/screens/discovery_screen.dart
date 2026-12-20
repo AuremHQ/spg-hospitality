@@ -6,6 +6,7 @@ import '../design_tokens.dart';
 import '../models/restaurant_model.dart';
 import '../services/api_service.dart';
 import '../services/restaurant_api.dart';
+import '../widgets/restaurant_photo.dart';
 import '../widgets/state_views.dart';
 import 'restaurant_detail_screen.dart';
 
@@ -380,79 +381,89 @@ class _RestaurantCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(SpgTokens.cardRadius),
-        child: Padding(
-          padding: const EdgeInsets.all(SpgTokens.margin),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RestaurantPhoto(
+              restaurantName: restaurant.name,
+              photos: restaurant.photos,
+              height: 140,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(SpgTokens.margin),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      restaurant.name,
-                      style: SpgTokens.headingSmall,
-                    ),
-                  ),
-                  const SizedBox(width: SpgTokens.gapSmall),
-                  OpenNowBadge(isOpenNow: restaurant.isOpenNow),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(restaurant.cuisineLabel, style: SpgTokens.bodyMuted),
-              const SizedBox(height: 4),
-              Text(restaurant.address, style: SpgTokens.bodyMuted),
-              const SizedBox(height: SpgTokens.gapSmall),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.star,
-                    size: 16,
-                    color: SpgTokens.gold,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(restaurant.ratingLabel, style: SpgTokens.body),
-                  const SizedBox(width: SpgTokens.gapMedium),
-                  Text(restaurant.priceLabel, style: SpgTokens.bodyMuted),
-                  if (restaurant.distanceLabel != null) ...[
-                    const SizedBox(width: SpgTokens.gapMedium),
-                    const Icon(
-                      Icons.place_outlined,
-                      size: 16,
-                      color: SpgTokens.muted,
-                    ),
-                    const SizedBox(width: 2),
-                    Text(
-                      restaurant.distanceLabel!,
-                      style: SpgTokens.bodyMuted,
-                    ),
-                  ],
-                  if (restaurant.hasActiveOffer) ...[
-                    const SizedBox(width: SpgTokens.gapMedium),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: SpgTokens.cream,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: SpgTokens.goldLight),
-                      ),
-                      child: const Text(
-                        'Offer available',
-                        style: TextStyle(
-                          color: SpgTokens.gold,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          restaurant.name,
+                          style: SpgTokens.headingSmall,
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: SpgTokens.gapSmall),
+                      OpenNowBadge(isOpenNow: restaurant.isOpenNow),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(restaurant.cuisineLabel, style: SpgTokens.bodyMuted),
+                  const SizedBox(height: 4),
+                  Text(restaurant.address, style: SpgTokens.bodyMuted),
+                  const SizedBox(height: SpgTokens.gapSmall),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.star,
+                        size: 16,
+                        color: SpgTokens.gold,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(restaurant.ratingLabel, style: SpgTokens.body),
+                      const SizedBox(width: SpgTokens.gapMedium),
+                      Text(restaurant.priceLabel, style: SpgTokens.bodyMuted),
+                      if (restaurant.distanceLabel != null) ...[
+                        const SizedBox(width: SpgTokens.gapMedium),
+                        const Icon(
+                          Icons.place_outlined,
+                          size: 16,
+                          color: SpgTokens.muted,
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          restaurant.distanceLabel!,
+                          style: SpgTokens.bodyMuted,
+                        ),
+                      ],
+                      if (restaurant.hasActiveOffer) ...[
+                        const SizedBox(width: SpgTokens.gapMedium),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: SpgTokens.cream,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: SpgTokens.goldLight),
+                          ),
+                          child: const Text(
+                            'Offer available',
+                            style: TextStyle(
+                              color: SpgTokens.gold,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

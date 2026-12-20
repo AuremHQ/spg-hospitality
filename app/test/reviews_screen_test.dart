@@ -75,11 +75,20 @@ void main() {
 
       expect(find.text('Guest 0'), findsOneWidget);
       expect(find.text('Guest 20'), findsNothing);
+      // The button is the last item of the lazy list, so it only
+      // exists in the tree once scrolled to.
+      await tester.scrollUntilVisible(
+        find.text('Load more reviews'),
+        300,
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Load more reviews'), findsOneWidget);
 
       await tester.tap(find.text('Load more reviews'));
       await tester.pumpAndSettle();
 
+      await tester.scrollUntilVisible(find.text('Guest 20'), 300);
+      await tester.pumpAndSettle();
       expect(find.text('Guest 20'), findsOneWidget);
       expect(find.text('Load more reviews'), findsNothing);
     });

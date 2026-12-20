@@ -33,6 +33,7 @@ class Payment {
       id: json['id']?.toString() ??
           json['paymentId']?.toString() ??
           json['transactionId']?.toString() ??
+          json['transaction_id']?.toString() ??
           '',
       bookingId: json['bookingId']?.toString() ??
           json['booking_id']?.toString() ??
@@ -40,9 +41,13 @@ class Payment {
       restaurantId: json['restaurantId']?.toString() ??
           json['restaurant_id']?.toString() ??
           json['partnerId']?.toString() ??
+          json['partner_id']?.toString() ??
           '',
       restaurantName: json['restaurantName'] as String?,
-      amount: _asInt(json['amount'] ?? json['grossAmount']) ?? 0,
+      amount: _asInt(
+            json['amount'] ?? json['grossAmount'] ?? json['gross_amount'],
+          ) ??
+          0,
       method: json['method'] as String? ?? 'UPI',
       utr: json['utr']?.toString() ??
           json['upiRefNumber']?.toString() ??
@@ -51,6 +56,7 @@ class Payment {
       screenshotUrl: json['screenshotUrl'] as String?,
       status: (json['status'] as String? ??
               json['settlementStatus'] as String? ??
+              json['settlement_status'] as String? ??
               'pending')
           .toLowerCase(),
       recordedAt: json['recordedAt'] as String? ??

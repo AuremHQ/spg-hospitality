@@ -5,10 +5,10 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { CallsService } from './calls.service';
-import type { AssignPooledNumberDto } from './dto/assign-pooled-number.dto';
-import type { AssignPooledNumbersDto } from './dto/assign-pooled-numbers.dto';
-import type { CallConsentDto } from './dto/call-consent.dto';
-import type { InitiateCallDto } from './dto/initiate-call.dto';
+import { AssignPooledNumberDto } from './dto/assign-pooled-number.dto';
+import { AssignPooledNumbersDto } from './dto/assign-pooled-numbers.dto';
+import { CallConsentDto } from './dto/call-consent.dto';
+import { InitiateCallDto } from './dto/initiate-call.dto';
 
 /** Telephony — blueprint §5. Provider is a stub until Exotel/Twilio is live. */
 @Controller()

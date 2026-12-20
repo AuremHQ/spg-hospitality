@@ -1,4 +1,11 @@
-import { isOpenNow, isValidDateString, isValidTimeSlot } from './date.util';
+import {
+  dateStringTransformer,
+  isOpenNow,
+  isValidDateString,
+  isValidTimeSlot,
+  sameDay,
+  toDateString,
+} from './date.util';
 
 describe('date.util — Open now (cross-midnight)', () => {
   const at = (hhmm: string): Date => {
@@ -34,5 +41,27 @@ describe('date.util — Open now (cross-midnight)', () => {
     expect(isValidDateString('2026-12-05')).toBe(true);
     expect(isValidDateString('2026-13-05')).toBe(false);
     expect(isValidDateString('05/12/2026')).toBe(false);
+  });
+});
+
+describe('date.util — Postgres date columns return Date objects (Item 3)', () => {
+  it('toDateString passes strings through and formats Dates', () => {
+    expect(toDateString('2026-12-10')).toBe('2026-12-10');
+    expect(toDateString(new Date('2026-12-10T00:00:00.000Z'))).toBe('2026-12-10');
+    expect(toDateString(null)).toBeNull();
+    expect(toDateString(undefined)).toBeUndefined();
+  });
+
+  it('sameDay matches a Date row against a request date string', () => {
+    expect(sameDay(new Date('2026-12-10T00:00:00.000Z'), '2026-12-10')).toBe(true);
+    expect(sameDay(new Date('2026-12-10T00:00:00.000Z'), '2026-12-11')).toBe(false);
+    expect(sameDay('2026-12-10', '2026-12-10')).toBe(true);
+  });
+
+  it('dateStringTransformer normalises both directions', () => {
+    expect(dateStringTransformer.from(new Date('2026-12-10T00:00:00.000Z'))).toBe('2026-12-10');
+    expect(dateStringTransformer.from('2026-12-10')).toBe('2026-12-10');
+    expect(dateStringTransformer.to('2026-12-10')).toBe('2026-12-10');
+    expect(dateStringTransformer.to(new Date('2026-12-10T00:00:00.000Z'))).toBe('2026-12-10');
   });
 });

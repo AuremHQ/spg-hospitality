@@ -4,7 +4,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
-import type { CreateOfferDto, ListOffersQueryDto, UpdateOfferDto } from './dto/offer.dto';
+import { CreateOfferDto, ListOffersQueryDto, UpdateOfferDto } from './dto/offer.dto';
 import { OffersService } from './offers.service';
 
 /** Offers — blueprint §14 item 12. */

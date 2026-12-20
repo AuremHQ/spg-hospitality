@@ -38,6 +38,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+      // The form is taller than the 800x600 test viewport, so buttons
+      // below the fold must be scrolled into view before tapping —
+      // a real user scrolls the same way.
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+    }
+
     Future<void> fillForm(
       WidgetTester tester, {
       String amount = '500',
@@ -86,7 +95,7 @@ void main() {
       await pumpIPaid(tester, api);
 
       await fillForm(tester, amount: '0', utr: '12345');
-      await tester.tap(find.text('Record payment'));
+      await tapVisible(tester, find.text('Record payment'));
       await tester.pumpAndSettle();
 
       expect(find.text('Amount must be more than ₹0'), findsOneWidget);
@@ -100,7 +109,7 @@ void main() {
       await pumpIPaid(tester, api);
 
       await fillForm(tester, amount: '500', utr: '123456789012');
-      await tester.tap(find.text('Record payment'));
+      await tapVisible(tester, find.text('Record payment'));
       await tester.pumpAndSettle();
 
       expect(api.lastRequest?.amount, 500);
@@ -116,9 +125,9 @@ void main() {
       await pumpIPaid(tester, api);
 
       await fillForm(tester, amount: '500', utr: '123456789012');
-      await tester.tap(find.text('Record payment'));
+      await tapVisible(tester, find.text('Record payment'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add another share'));
+      await tapVisible(tester, find.text('Add another share'));
       await tester.pumpAndSettle();
 
       expect(find.text('Record payment'), findsOneWidget);
@@ -137,7 +146,7 @@ void main() {
         pickScreenshot: () async => '/device/photos/payment-proof.jpg',
       );
 
-      await tester.tap(find.text('Attach payment screenshot (optional)'));
+      await tapVisible(tester, find.text('Attach payment screenshot (optional)'));
       await tester.pumpAndSettle();
       expect(find.textContaining('payment-proof.jpg'), findsOneWidget);
       expect(
@@ -146,7 +155,7 @@ void main() {
       );
 
       await fillForm(tester, amount: '500', utr: '123456789012');
-      await tester.tap(find.text('Record payment'));
+      await tapVisible(tester, find.text('Record payment'));
       await tester.pumpAndSettle();
 
       // No upload endpoint exists, so the request carries no screenshot.

@@ -11,7 +11,7 @@ import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
 import { MemoryOtpStore, OtpService, RedisOtpStore, type OtpStore } from './otp.service';
 import { MemoryTokenStore, RedisTokenStore, type TokenStore } from './token-store';
-import { OTP_STORE, REDIS_CLIENT, TOKEN_STORE } from './tokens';
+import { OTP_STORE, BULLMQ_REDIS, REDIS_CLIENT, TOKEN_STORE } from './tokens';
 
 @Module({
   imports: [
@@ -40,6 +40,16 @@ import { OTP_STORE, REDIS_CLIENT, TOKEN_STORE } from './tokens';
       },
     },
     {
+      // BullMQ needs maxRetriesPerRequest: null — see tokens.ts.
+      provide: BULLMQ_REDIS,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService): Redis | null => {
+        const url = config.get<string>('app.redisUrl') ?? '';
+        if (!url) return null;
+        return new Redis(url, { maxRetriesPerRequest: null, lazyConnect: true });
+      },
+    },
+    {
       provide: OTP_STORE,
       inject: [REDIS_CLIENT],
       useFactory: (redis: Redis | null): OtpStore =>
@@ -60,6 +70,6 @@ import { OTP_STORE, REDIS_CLIENT, TOKEN_STORE } from './tokens';
     AuthService,
     JwtStrategy,
   ],
-  exports: [AuthService, OtpService, JwtModule, TOKEN_STORE, OTP_STORE, REDIS_CLIENT],
+  exports: [AuthService, OtpService, JwtModule, TOKEN_STORE, OTP_STORE, REDIS_CLIENT, BULLMQ_REDIS],
 })
 export class AuthModule {}

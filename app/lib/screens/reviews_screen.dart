@@ -214,7 +214,7 @@ class _AverageCard extends StatelessWidget {
                   total == 1 ? '1 review' : '$total reviews',
                   style: SpgTokens.bodyMuted,
                 ),
-                if (page != null && !page.averageIsExact)
+                if (page?.averageIsExact == false)
                   const Text(
                     'Average from the reviews shown here.',
                     style: SpgTokens.caption,

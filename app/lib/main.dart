@@ -4,6 +4,7 @@ import 'design_tokens.dart';
 import 'models/booking_model.dart';
 import 'screens/booking_flow_screen.dart';
 import 'screens/call_history_screen.dart';
+import 'screens/coming_soon_screen.dart';
 import 'screens/discovery_screen.dart';
 import 'screens/driver_earnings_screen.dart';
 import 'screens/driver_guide_list_screen.dart';
@@ -19,7 +20,9 @@ import 'screens/my_trips_screen.dart';
 import 'screens/my_waitlist_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/offers_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/payment_history_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/receipt_screen.dart';
 import 'screens/referral_screen.dart';
 import 'screens/reviews_screen.dart';
@@ -89,8 +92,9 @@ class _SpgAppState extends State<SpgApp> {
       debugShowCheckedModeBanner: false,
       theme: SpgTokens.theme,
       initialRoute:
-          ApiService.instance.isSignedIn ? '/home' : '/signin',
+          ApiService.instance.isSignedIn ? '/home' : '/onboarding',
       routes: <String, WidgetBuilder>{
+        '/onboarding': (context) => const OnboardingScreen(),
         '/signin': (context) => const SignInScreen(),
         '/home': (context) => const HomeScreen(),
         '/notifications': (context) => const NotificationsScreen(),
@@ -106,8 +110,24 @@ class _SpgAppState extends State<SpgApp> {
         '/referrals': (context) => const ReferralScreen(),
         '/handicrafts': (context) => const HandicraftStoreListScreen(),
         '/help': (context) => const HelpScreen(),
+        '/profile': (context) => const ProfileScreen(),
       },
       onGenerateRoute: (settings) {
+        if (settings.name == '/coming-soon') {
+          final args = settings.arguments;
+          final title = args is Map<String, String>
+              ? args['title'] ?? 'Coming soon'
+              : 'Coming soon';
+          final message =
+              args is Map<String, String> ? args['message'] : null;
+          return MaterialPageRoute<void>(
+            builder: (context) => ComingSoonScreen(
+              title: title,
+              message: message,
+            ),
+            settings: settings,
+          );
+        }
         if (settings.name == '/booking') {
           final args = settings.arguments;
           if (args is Map<String, String>) {

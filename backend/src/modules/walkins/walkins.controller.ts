@@ -4,7 +4,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
-import type { JoinWaitlistDto } from './dto/join-waitlist.dto';
+import { JoinWaitlistDto } from './dto/join-waitlist.dto';
 import { WalkinsService } from './walkins.service';
 
 /** Restaurant walk-in waitlist — blueprint §4, §11. */

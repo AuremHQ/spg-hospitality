@@ -2,7 +2,6 @@ import { MigrationInterface, QueryRunner, Table, TableIndex } from 'typeorm';
 
 export class CreateBooking1760000000012 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
     await queryRunner.createTable(
       new Table({
         name: 'bookings',
@@ -12,7 +11,7 @@ export class CreateBooking1760000000012 implements MigrationInterface {
             type: 'uuid',
             isPrimary: true,
             generationStrategy: 'uuid',
-            default: 'uuid_generate_v4()',
+            default: 'gen_random_uuid()',
             isNullable: false,
           },
           { name: 'customer_id', type: 'uuid', isNullable: false },
@@ -58,8 +57,8 @@ export class CreateBooking1760000000012 implements MigrationInterface {
           { name: 'guest_phone', type: 'varchar', length: '15', isNullable: true },
           { name: 'booked_price', type: 'integer', isNullable: true },
           { name: 'call_id', type: 'uuid', isNullable: true },
-          { name: 'created_at', type: 'timestamptz', isNullable: false },
-          { name: 'updated_at', type: 'timestamptz', isNullable: false },
+          { name: 'created_at', type: 'timestamptz', default: 'now()', isNullable: false },
+          { name: 'updated_at', type: 'timestamptz', default: 'now()', isNullable: false },
         ],
         foreignKeys: [
           {

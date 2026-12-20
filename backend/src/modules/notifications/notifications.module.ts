@@ -12,7 +12,7 @@ import { NotificationsService } from './notifications.service';
 import { NotificationsGateway } from './notifications.gateway';
 import { NotificationEventBus } from './notifications.event-bus';
 import { NotificationsQueue } from './notifications.queue';
-import { REDIS_CLIENT } from '../auth/tokens';
+import { BULLMQ_REDIS } from '../auth/tokens';
 
 @Module({
   imports: [
@@ -25,7 +25,7 @@ import { REDIS_CLIENT } from '../auth/tokens';
     NotificationsGateway,
     {
       provide: NotificationsQueue,
-      inject: [REDIS_CLIENT],
+      inject: [BULLMQ_REDIS],
       useFactory: (redis: Redis | null): NotificationsQueue => new NotificationsQueue(redis),
     },
     NotificationsService,

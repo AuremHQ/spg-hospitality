@@ -12,7 +12,7 @@ import { User } from '../../database/entities/user.entity';
 import { Walkin } from '../../database/entities/walkin.entity';
 import { WorkerLog } from '../../database/entities/worker-log.entity';
 import { AuthModule } from '../auth/auth.module';
-import { REDIS_CLIENT } from '../auth/tokens';
+import { BULLMQ_REDIS } from '../auth/tokens';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { WorkerProcessor, WorkerScheduler } from './worker.processor';
 import { WorkerQueue } from './worker.queue';
@@ -39,7 +39,7 @@ import { WorkerService } from './worker.service';
     WorkerService,
     {
       provide: WorkerQueue,
-      inject: [REDIS_CLIENT],
+      inject: [BULLMQ_REDIS],
       useFactory: (redis: Redis | null): WorkerQueue => new WorkerQueue(redis),
     },
     WorkerScheduler,

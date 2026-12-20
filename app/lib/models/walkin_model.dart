@@ -191,7 +191,7 @@ String? validateGuestName(String? value) {
 }
 
 /// Guest-phone validator: 10-digit Indian mobile, digits only,
-/// without the +91 prefix (same rule as the OTP sign-in phone).
+/// without the +91 prefix (same rule as the PIN sign-in phone).
 String? validateGuestPhone(String? value) {
   if (value == null || value.trim().isEmpty) {
     return 'Enter a 10-digit mobile number';

@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { DiscoveryService } from './discovery.service';
-import type { ListRestaurantsDto } from './dto/list-restaurants.dto';
+import { ListRestaurantsDto } from './dto/list-restaurants.dto';
 
 /** Public discovery endpoints — no auth (blueprint §4). */
 @Controller('restaurants')
