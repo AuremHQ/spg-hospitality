@@ -3,3 +3,14 @@ dist/
 coverage/
 lanes/
 *.log
+
+# Decoded from app/assets-b64/ by app/tool/decode_assets.py — do not commit
+app/assets/spg-logo.png
+app/assets/spg-logo-mark.png
+app/assets/role-photos/
+app/assets/restaurants/
+app/web/icons/apple-touch-icon.png
+app/web/icons/favicon.png
+app/web/icons/icon-192.png
+app/web/icons/icon-512.png
+app/web/icons/icon-512-maskable.png

@@ -5,6 +5,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { dateStringTransformer } from '../../common/utils/date.util';
 
 /** bookings table — blueprint Section 11. */
 @Entity({ name: 'bookings' })
@@ -21,7 +22,7 @@ export class Booking {
   @Column({ name: 'table_id', nullable: true })
   tableId?: string;
 
-  @Column({ name: 'date' })
+  @Column({ name: 'date', transformer: dateStringTransformer })
   date: string;
 
   @Column({ length: 20, name: 'time_slot' })

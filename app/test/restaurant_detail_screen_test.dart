@@ -26,7 +26,13 @@ void main() {
       expect(find.text('₹2000 for two'), findsOneWidget);
       expect(find.text('Open now'), findsOneWidget);
       expect(find.text('7 of 10 tables free'), findsOneWidget);
-      expect(find.text('Photos coming soon'), findsOneWidget);
+      // Item 2: the real verified photo replaces the placeholder.
+      final photo = tester.widget<Image>(find.byType(Image).first);
+      expect(
+        (photo.image as AssetImage).assetName,
+        'assets/restaurants/moets-cp.webp',
+      );
+      expect(find.text('Photos coming soon'), findsNothing);
 
       // Weekly hours: all 7 days, 11:00 AM – 11:00 PM.
       expect(find.text('Opening hours'), findsOneWidget);

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -9,9 +8,12 @@ import '../services/api_service.dart';
 import '../services/beep_service.dart';
 import '../services/notification_socket.dart';
 
-/// Sign-in via OTP. Two steps: phone number, then the 6-digit code.
-/// The OTP is valid for 10 minutes (backend rule); resending starts a
-/// fresh 10-minute window and a 60-second resend cooldown.
+/// Sign-in with phone number + PIN. One screen: the 10-digit mobile
+/// and the 4–6 digit PIN the user chose at registration.
+/// 5 wrong PINs lock the account for 30 minutes (backend rule);
+/// the lock message comes from the backend and is shown as-is.
+/// Forgot the PIN? There is no self-service reset — the user calls
+/// SPG and an admin resets it after checking who they are.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
 
@@ -21,15 +23,11 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   final _phoneController = TextEditingController();
-  final _otpController = TextEditingController();
+  final _pinController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
-  bool _otpSent = false;
-  bool _sending = false;
-  bool _verifying = false;
+  bool _signingIn = false;
   String? _error;
-  int _resendCooldown = 0;
-  Timer? _cooldownTimer;
 
   /// Indian mobile: starts with 6–9, exactly 10 digits.
   static final RegExp _indianMobile = RegExp(r'^[6-9]\d{9}$');
@@ -48,67 +46,26 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   void dispose() {
     _phoneController.dispose();
-    _otpController.dispose();
-    _cooldownTimer?.cancel();
+    _pinController.dispose();
     super.dispose();
   }
 
-  void _startCooldown() {
-    _cooldownTimer?.cancel();
-    setState(() => _resendCooldown = 60);
-    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_resendCooldown <= 1) {
-        timer.cancel();
-        if (mounted) setState(() => _resendCooldown = 0);
-      } else if (mounted) {
-        setState(() => _resendCooldown -= 1);
-      }
-    });
-  }
-
-  Future<void> _sendOtp() async {
+  Future<void> _signIn() async {
     if (!_formKey.currentState!.validate()) return;
-    BeepService.instance.unlock(); // user gesture: open the audio path
-    setState(() {
-      _sending = true;
-      _error = null;
-    });
-    try {
-      await ApiService.instance.sendOtp(_cleanPhone);
-      if (!mounted) return;
-      setState(() {
-        _otpSent = true;
-        _sending = false;
-      });
-      _startCooldown();
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    } on Object {
-      if (mounted) {
-        setState(
-          () => _error = 'No connection. Check your internet and try again.',
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
-  }
-
-  Future<void> _verifyOtp() async {
-    final otp = _otpController.text.trim();
-    if (otp.length != 6 || int.tryParse(otp) == null) {
-      setState(() => _error = 'Enter the 6-digit code sent to your phone.');
+    final pin = _pinController.text.trim();
+    if (pin.length < 4 || pin.length > 6 || int.tryParse(pin) == null) {
+      setState(() => _error = 'Enter your 4 to 6 digit PIN.');
       return;
     }
     BeepService.instance.unlock();
     setState(() {
-      _verifying = true;
+      _signingIn = true;
       _error = null;
     });
     try {
-      await ApiService.instance.verifyOtp(
+      await ApiService.instance.loginWithPin(
         phone: _cleanPhone,
-        otp: otp,
+        pin: pin,
         deviceId: _deviceId,
       );
       NotificationSocket.instance.connect();
@@ -123,15 +80,18 @@ class _SignInScreenState extends State<SignInScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => _verifying = false);
+      if (mounted) setState(() => _signingIn = false);
     }
   }
 
   /// Stable per-browser device id, kept in memory for this session.
   /// (Phase 0: no fingerprinting — a random id per install is enough for
   /// the backend's deviceId field.)
+  /// NOTE: the max is a plain literal, NOT `1 << 32` — on the web
+  /// (dart2js/DDC) `1 << 32` evaluates to 0 and Random.nextInt(0)
+  /// throws a RangeError, which broke sign-in on web.
   static final String _deviceId =
-      'web-${Random().nextInt(1 << 32).toRadixString(16)}';
+      'web-${Random().nextInt(0x7FFFFFFF).toRadixString(16)}';
 
   @override
   Widget build(BuildContext context) {
@@ -145,140 +105,90 @@ class _SignInScreenState extends State<SignInScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: SpgTokens.gapLarge),
-                const Text(
-                  'SPG',
-                  style: TextStyle(
-                    fontFamily: SpgTokens.headingFontFamily,
-                    fontSize: 44,
-                    fontWeight: FontWeight.w700,
-                    color: SpgTokens.navy,
-                    letterSpacing: 4,
-                  ),
-                ),
-                const Text(
-                  'HOSPITALITY',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: SpgTokens.gold,
-                    letterSpacing: 6,
+                Image.asset(
+                  'assets/spg-logo.png',
+                  height: 118,
+                  errorBuilder: (context, error, stackTrace) => const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'SPG',
+                        style: TextStyle(
+                          fontFamily: SpgTokens.headingFontFamily,
+                          fontSize: 44,
+                          fontWeight: FontWeight.w700,
+                          color: SpgTokens.navy,
+                          letterSpacing: 4,
+                        ),
+                      ),
+                      Text(
+                        'HOSPITALITY',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: SpgTokens.gold,
+                          letterSpacing: 6,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: SpgTokens.gapLarge),
-                Text(
-                  _otpSent ? 'Enter your code' : 'Welcome',
-                  style: SpgTokens.headingLarge,
-                ),
+                const Text('Welcome', style: SpgTokens.headingLarge),
                 const SizedBox(height: SpgTokens.gapSmall),
-                Text(
-                  _otpSent
-                      ? 'We sent a 6-digit code to +91 $_cleanPhone. '
-                          'It is valid for 10 minutes.'
-                      : 'Sign in with your mobile number to continue.',
+                const Text(
+                  'Sign in with your mobile number and PIN to continue.',
                   style: SpgTokens.bodyMuted,
                 ),
                 const SizedBox(height: SpgTokens.gapLarge),
-                if (!_otpSent) ...[
-                  TextFormField(
-                    controller: _phoneController,
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s-]')),
-                      LengthLimitingTextInputFormatter(14),
-                    ],
-                    decoration: const InputDecoration(
-                      labelText: 'Mobile number',
-                      hintText: '98765 43210',
-                      prefixText: '+91 ',
-                    ),
-                    validator: (value) {
-                      if (_indianMobile.hasMatch(_cleanPhone)) return null;
-                      return 'Enter a valid 10-digit Indian mobile number.';
-                    },
+                TextFormField(
+                  controller: _phoneController,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s-]')),
+                    LengthLimitingTextInputFormatter(14),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Mobile number',
+                    hintText: '98765 43210',
+                    prefixText: '+91 ',
                   ),
-                  const SizedBox(height: SpgTokens.gapMedium),
-                  ElevatedButton(
-                    onPressed: _sending ? null : _sendOtp,
-                    child: _sending
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: SpgTokens.surface,
-                            ),
-                          )
-                        : const Text('Send OTP'),
+                  validator: (value) {
+                    if (_indianMobile.hasMatch(_cleanPhone)) return null;
+                    return 'Enter a valid 10-digit Indian mobile number.';
+                  },
+                ),
+                const SizedBox(height: SpgTokens.gapMedium),
+                TextFormField(
+                  controller: _pinController,
+                  keyboardType: TextInputType.number,
+                  obscureText: true,
+                  maxLength: 6,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(6),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'PIN',
+                    hintText: '• • • •',
+                    counterText: '',
                   ),
-                ] else ...[
-                  TextFormField(
-                    controller: _otpController,
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    maxLength: 6,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(6),
-                    ],
-                    style: const TextStyle(
-                      fontSize: 24,
-                      letterSpacing: 8,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    decoration: const InputDecoration(
-                      labelText: '6-digit code',
-                      hintText: '• • • • • •',
-                      counterText: '',
-                    ),
-                    onFieldSubmitted: (_) => _verifyOtp(),
-                  ),
-                  const SizedBox(height: SpgTokens.gapSmall),
-                  const Text(
-                    'The code expires 10 minutes after it is sent. '
-                    'If it expires, tap Resend for a new one.',
-                    style: SpgTokens.caption,
-                  ),
-                  const SizedBox(height: SpgTokens.gapMedium),
-                  ElevatedButton(
-                    onPressed: _verifying ? null : _verifyOtp,
-                    child: _verifying
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: SpgTokens.surface,
-                            ),
-                          )
-                        : const Text('Verify & Sign In'),
-                  ),
-                  const SizedBox(height: SpgTokens.gapMedium),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TextButton(
-                        onPressed: _resendCooldown > 0 || _sending
-                            ? null
-                            : _sendOtp,
-                        child: Text(
-                          _resendCooldown > 0
-                              ? 'Resend code in ${_resendCooldown}s'
-                              : 'Resend code',
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _otpSent = false;
-                            _otpController.clear();
-                            _error = null;
-                          });
-                        },
-                        child: const Text('Change number'),
-                      ),
-                    ],
-                  ),
-                ],
+                  onFieldSubmitted: (_) => _signIn(),
+                ),
+                const SizedBox(height: SpgTokens.gapMedium),
+                ElevatedButton(
+                  onPressed: _signingIn ? null : _signIn,
+                  child: _signingIn
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: SpgTokens.surface,
+                          ),
+                        )
+                      : const Text('Sign In'),
+                ),
                 if (_error != null) ...[
                   const SizedBox(height: SpgTokens.gapMedium),
                   Container(
@@ -293,6 +203,20 @@ class _SignInScreenState extends State<SignInScreen> {
                     child: Text(_error!, style: const TextStyle(color: SpgTokens.error)),
                   ),
                 ],
+                const SizedBox(height: SpgTokens.gapLarge),
+                const Text(
+                  'Forgot your PIN? Call SPG and we will reset it for you.',
+                  style: SpgTokens.bodyMuted,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: SpgTokens.gapMedium),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context)
+                        .pushReplacementNamed('/onboarding');
+                  },
+                  child: const Text('New here? Choose your role to join'),
+                ),
               ],
             ),
           ),

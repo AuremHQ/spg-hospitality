@@ -6,7 +6,7 @@ import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guar
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { DriversService } from './drivers.service';
-import type {
+import {
   CreateDriverDto,
   RejectDriverDto,
   UpdateDriverDto,
@@ -19,8 +19,17 @@ import type {
 export class DriversController {
   constructor(private readonly drivers: DriversService) {}
 
+  /**
+   * A driver creates their own profile (one per user). Any signed-in
+   * user may self-register: OTP sign-in always creates a `customer`
+   * user, so requiring the `driver` role here 403s every brand-new
+   * driver (Item 2 fix, Dec 5 2026). The role is NOT the gate —
+   * verification is: the profile stays unverified until a super
+   * admin checks the documents, and only verified profiles are
+   * listed or bookable.
+   */
   @Post()
-  @Roles('driver')
+  @Roles('customer', 'driver')
   async create(
     @Body() dto: CreateDriverDto,
     @CurrentUser() user: JwtPayload,
@@ -47,7 +56,7 @@ export class DriversController {
   }
 
   @Patch(':id')
-  @Roles('driver', 'super_admin')
+  @Roles('customer', 'driver', 'super_admin')
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateDriverDto,

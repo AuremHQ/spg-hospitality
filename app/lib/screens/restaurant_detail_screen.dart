@@ -7,6 +7,7 @@ import '../services/api_service.dart';
 import '../services/call_api.dart';
 import '../services/restaurant_api.dart';
 import '../widgets/call_restaurant_button.dart';
+import '../widgets/restaurant_photo.dart';
 import '../widgets/state_views.dart';
 import 'call_history_screen.dart';
 import 'discovery_screen.dart';
@@ -285,39 +286,32 @@ class _InfoCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: SpgTokens.gapSmall),
-          _PhotosPlaceholder(photos: restaurant.photos),
+          _PhotosStrip(
+            restaurantName: restaurant.name,
+            photos: restaurant.photos,
+          ),
         ],
       ),
     );
   }
 }
 
-/// Photos are not seeded yet: show a placeholder strip. Real photo URLs
-/// render when the backend returns them.
-class _PhotosPlaceholder extends StatelessWidget {
-  const _PhotosPlaceholder({required this.photos});
+/// Photo strip: the backend's photos when it returns any, else the
+/// bundled verified photo for the restaurant, else the honest
+/// "Photo coming soon" placeholder. A photo that fails to load falls
+/// back the same way — never a broken image.
+class _PhotosStrip extends StatelessWidget {
+  const _PhotosStrip({required this.restaurantName, required this.photos});
 
+  final String restaurantName;
   final List<String> photos;
 
   @override
   Widget build(BuildContext context) {
     if (photos.isEmpty) {
-      return Container(
-        height: 120,
-        decoration: BoxDecoration(
-          color: const Color(0xFFF0EDE4),
-          borderRadius: BorderRadius.circular(SpgTokens.cardRadius),
-        ),
-        child: const Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.photo_outlined, size: 32, color: SpgTokens.muted),
-              SizedBox(height: 4),
-              Text('Photos coming soon', style: SpgTokens.caption),
-            ],
-          ),
-        ),
+      return RestaurantPhoto(
+        restaurantName: restaurantName,
+        height: 180,
       );
     }
     return SizedBox(
@@ -328,25 +322,11 @@ class _PhotosPlaceholder extends StatelessWidget {
         itemBuilder: (context, index) {
           return Padding(
             padding: const EdgeInsets.only(right: SpgTokens.gapSmall),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(SpgTokens.cardRadius),
-              child: Image.network(
-                photos[index],
-                width: 160,
-                height: 120,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    width: 160,
-                    height: 120,
-                    color: const Color(0xFFF0EDE4),
-                    child: const Icon(
-                      Icons.broken_image_outlined,
-                      color: SpgTokens.muted,
-                    ),
-                  );
-                },
-              ),
+            child: RestaurantPhoto(
+              restaurantName: restaurantName,
+              photos: <String>[photos[index]],
+              height: 120,
+              width: 160,
             ),
           );
         },

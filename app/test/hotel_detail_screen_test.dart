@@ -33,7 +33,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('The Grand CP'), findsOneWidget);
+      expect(find.text('The Grand CP'), findsNWidgets(2)); // AppBar title + body heading, same as restaurant detail
       expect(find.text('4.5 ★'), findsOneWidget);
       expect(find.text('Check-in 2:00 PM · Check-out 11:00 AM'),
           findsOneWidget);
@@ -152,7 +152,7 @@ void main() {
       api.throwOnDetail = null;
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
-      expect(find.text('The Grand CP'), findsOneWidget);
+      expect(find.text('The Grand CP'), findsNWidgets(2)); // AppBar title + body heading, same as restaurant detail
     });
   });
 }

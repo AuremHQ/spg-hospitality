@@ -9,6 +9,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { parsePagination } from '../../common/utils/pagination.util';
+import { sameDay } from '../../common/utils/date.util';
 import { Hotel } from '../../database/entities/hotel.entity';
 import { Room } from '../../database/entities/room.entity';
 import { RoomAvailability } from '../../database/entities/room-availability.entity';
@@ -193,7 +194,7 @@ export class HotelsService {
           if (guests !== undefined && room.maxGuests < guests) return false;
           if (dates.length === 0) return true;
           return dates.every((date) => {
-            const row = rows.find((a) => a.roomId === room.id && a.date === date);
+            const row = rows.find((a) => a.roomId === room.id && sameDay(a.date, date));
             return (row?.roomsFree ?? 0) >= 1;
           });
         });
@@ -274,7 +275,7 @@ export class HotelsService {
         availability:
           dates.length > 0
             ? dates.map((date) => {
-                const row = rows.find((a) => a.roomId === r.id && a.date === date);
+                const row = rows.find((a) => a.roomId === r.id && sameDay(a.date, date));
                 return {
                   date,
                   roomsFree: row?.roomsFree ?? 0,

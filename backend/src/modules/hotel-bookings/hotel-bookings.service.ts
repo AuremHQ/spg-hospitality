@@ -9,6 +9,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
 import { resolveHotelId } from '../../common/helpers/resolve-hotel';
+import { sameDay } from '../../common/utils/date.util';
 import { Hotel } from '../../database/entities/hotel.entity';
 import { HotelBooking } from '../../database/entities/hotel-booking.entity';
 import { Room } from '../../database/entities/room.entity';
@@ -403,7 +404,7 @@ export class HotelBookingsService {
    */
   private nightlyRatesFor(dates: string[], rows: RoomAvailability[], room: Room): number[] {
     return dates.map((date) => {
-      const row = rows.find((r) => r.date === date);
+      const row = rows.find((r) => sameDay(r.date, date));
       return row?.priceForDate ?? room.pricePerNight;
     });
   }
@@ -426,7 +427,7 @@ export class HotelBookingsService {
   ): Promise<void> {
     const repo = bookingsRepo ?? this.hotelBookings;
     for (const date of dates) {
-      const row = rows.find((r) => r.date === date);
+      const row = rows.find((r) => sameDay(r.date, date));
       if (!row) {
         throw new ConflictException(`No rooms available on ${date}`);
       }

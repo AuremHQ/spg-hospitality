@@ -6,7 +6,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { BookingsService } from './bookings.service';
-import type { CancelBookingDto, CreateBookingDto } from './dto/create-booking.dto';
+import { CancelBookingDto, CreateBookingDto } from './dto/create-booking.dto';
 
 /** Table bookings — blueprint §4, §18. Availability is public (like discovery). */
 @Controller('bookings')

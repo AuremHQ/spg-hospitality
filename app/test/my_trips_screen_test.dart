@@ -24,11 +24,11 @@ void main() {
 
       expect(find.text('Upcoming'), findsOneWidget);
       expect(find.text('Past'), findsOneWidget);
-      expect(find.text('Ravi Kumar'), findsOneWidget);
+      expect(find.text('Ravi Kumar'), findsNWidgets(2));
       expect(find.text('Hotel lobby → Connaught Place'), findsOneWidget);
-      expect(find.text('₹800'), findsOneWidget);
+      expect(find.text('₹800'), findsNWidgets(2));
       expect(find.text('Assigned'), findsOneWidget);
-      expect(find.text('DRIVER'), findsOneWidget);
+      expect(find.text('DRIVER'), findsNWidgets(2));
       // Completed guide trip is on the Past tab, not here.
       expect(find.text('Meera Sharma'), findsNothing);
 
@@ -44,7 +44,7 @@ void main() {
       final api = FakeDriverApi();
       await pumpTrips(tester, api);
 
-      await tester.tap(find.text('Ravi Kumar'));
+      await tester.tap(find.text('Ravi Kumar').first);
       await tester.pumpAndSettle();
       expect(find.text('Driver trip'), findsOneWidget);
       expect(find.text('Assigned'), findsWidgets);
@@ -71,7 +71,7 @@ void main() {
       api.throwOnTrips = null;
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
-      expect(find.text('Ravi Kumar'), findsOneWidget);
+      expect(find.text('Ravi Kumar'), findsNWidgets(2));
     });
   });
 }

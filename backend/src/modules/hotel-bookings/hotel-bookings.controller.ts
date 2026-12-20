@@ -5,7 +5,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { HotelBookingsService } from './hotel-bookings.service';
-import type { CancelHotelBookingDto, CreateHotelBookingDto } from './dto/create-hotel-booking.dto';
+import { CancelHotelBookingDto, CreateHotelBookingDto } from './dto/create-hotel-booking.dto';
 
 /** Hotel bookings — blueprint §8, §18. */
 @Controller('hotel-bookings')

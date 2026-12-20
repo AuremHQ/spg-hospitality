@@ -153,6 +153,15 @@ describe('AuditService', () => {
         method: 'POST',
         path: '/api/v1/auth/send-otp',
       });
+      // PIN login (Item 4, Dec 5 2026) — public by design, same as OTP was.
+      expect(KNOWN_PUBLIC_ROUTES).toContainEqual({
+        method: 'POST',
+        path: '/api/v1/auth/register',
+      });
+      expect(KNOWN_PUBLIC_ROUTES).toContainEqual({
+        method: 'POST',
+        path: '/api/v1/auth/login',
+      });
     });
 
     it('reports rate limits and JWT expiry without any secret', () => {

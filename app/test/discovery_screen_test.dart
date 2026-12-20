@@ -11,19 +11,34 @@ Widget _wrap(Widget child) {
 
 void main() {
   group('DiscoveryScreen', () {
+    // Cards are taller since Item 2 added a photo to each card, so
+    // the 800x600 test surface only builds the first cards. A taller
+    // surface keeps all three seed restaurants in the tree.
+    Future<void> pumpDiscovery(
+      WidgetTester tester,
+      FakeRestaurantApi api,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(_wrap(DiscoveryScreen(api: api)));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('renders the restaurant list with badges and distance',
         (tester) async {
       final api = FakeRestaurantApi();
-      await tester.pumpWidget(_wrap(DiscoveryScreen(api: api)));
-      await tester.pumpAndSettle();
+      await pumpDiscovery(tester, api);
 
       // Default sort is rating: Brewtally 4.5, Moets 4.3, Dramz 4.1.
       expect(find.text('Brewtally Honest Brewery'), findsOneWidget);
       expect(find.text('Moets Since 1965'), findsOneWidget);
       expect(find.text('Dramz Delhi'), findsOneWidget);
 
-      // Open-now badges: two open, one closed.
-      expect(find.text('Open now'), findsNWidgets(2));
+      // Open-now badges: two open, one closed. The count of 3 also
+      // includes the "Open now" filter chip label at the top.
+      expect(find.text('Open now'), findsNWidgets(3));
       expect(find.text('Closed now'), findsOneWidget);
 
       // Distance only where the restaurant has a location.
@@ -38,8 +53,7 @@ void main() {
     testWidgets('Veg filter chip filters the list and queries veg=true',
         (tester) async {
       final api = FakeRestaurantApi();
-      await tester.pumpWidget(_wrap(DiscoveryScreen(api: api)));
-      await tester.pumpAndSettle();
+      await pumpDiscovery(tester, api);
 
       await tester.tap(find.byKey(const Key('filter-veg')));
       await tester.pumpAndSettle();
@@ -54,8 +68,7 @@ void main() {
     testWidgets('Open now filter chip filters to open restaurants',
         (tester) async {
       final api = FakeRestaurantApi();
-      await tester.pumpWidget(_wrap(DiscoveryScreen(api: api)));
-      await tester.pumpAndSettle();
+      await pumpDiscovery(tester, api);
 
       await tester.tap(find.byKey(const Key('filter-open-now')));
       await tester.pumpAndSettle();
@@ -68,8 +81,7 @@ void main() {
 
     testWidgets('search narrows the list by name', (tester) async {
       final api = FakeRestaurantApi();
-      await tester.pumpWidget(_wrap(DiscoveryScreen(api: api)));
-      await tester.pumpAndSettle();
+      await pumpDiscovery(tester, api);
 
       await tester.enterText(
         find.byType(TextField),
@@ -86,12 +98,11 @@ void main() {
 
     testWidgets('sort control reorders by name', (tester) async {
       final api = FakeRestaurantApi();
-      await tester.pumpWidget(_wrap(DiscoveryScreen(api: api)));
-      await tester.pumpAndSettle();
+      await pumpDiscovery(tester, api);
 
       await tester.tap(find.byKey(const Key('sort-picker')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Name A–Z').last());
+      await tester.tap(find.text('Name A–Z').last);
       await tester.pumpAndSettle();
 
       expect(api.lastQuery['sort'], 'name');
@@ -105,8 +116,7 @@ void main() {
 
     testWidgets('empty state with a clear-filters action', (tester) async {
       final api = FakeRestaurantApi(restaurants: []);
-      await tester.pumpWidget(_wrap(DiscoveryScreen(api: api)));
-      await tester.pumpAndSettle();
+      await pumpDiscovery(tester, api);
 
       expect(find.text('No restaurants found'), findsOneWidget);
       expect(find.text('No restaurants are listed yet. Check back soon.'),
@@ -115,8 +125,7 @@ void main() {
 
     testWidgets('tapping a card opens the detail screen', (tester) async {
       final api = FakeRestaurantApi();
-      await tester.pumpWidget(_wrap(DiscoveryScreen(api: api)));
-      await tester.pumpAndSettle();
+      await pumpDiscovery(tester, api);
 
       await tester.tap(find.text('Moets Since 1965'));
       await tester.pumpAndSettle();

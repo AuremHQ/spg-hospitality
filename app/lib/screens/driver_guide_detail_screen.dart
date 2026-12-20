@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../design_tokens.dart';
 import '../models/driver_guide_model.dart';
@@ -12,6 +13,20 @@ import 'book_for_guest_screen.dart';
 /// phone number is NEVER shown — contact goes through the SPG pooled
 /// numbers. "Book for your guest" opens the booking flow; the full
 /// price is shown before the customer confirms.
+///
+/// Reviews + QR (PWA lane, Dec 5, 2026 — blueprint §3/§19: the
+/// guide's profile shows reviews on the same screen, plus a QR code
+/// that opens the profile's reviews when scanned):
+/// - There is NO backend endpoint that lists a driver/guide's
+///   reviews (reviews module serves only /restaurants/:id/reviews
+///   and /hotels/:id/reviews; trip ratings are stored in the reviews
+///   table but have no GET route). The section below therefore shows
+///   the profile's average rating and an honest empty state — no
+///   fake reviews, ever — until that endpoint exists.
+/// - The QR encodes the public profile URL
+///   https://app.spghospitality.com/guides/<id> (or /drivers/<id>);
+///   there is no backend QR endpoint, so the code is drawn on-device
+///   with qr_flutter.
 class DriverGuideDetailScreen extends StatelessWidget {
   const DriverGuideDetailScreen({super.key, required this.person, this.api});
 
@@ -162,11 +177,73 @@ class DriverGuideDetailScreen extends StatelessWidget {
                     },
               child: Text('Book ${person.name} for your guest'),
             ),
+            // Reviews + QR sit BELOW the book action on purpose: the
+            // primary action stays where it was before this lane, so
+            // it is reachable without scrolling past the new sections.
+            const SizedBox(height: SpgTokens.gapMedium),
+            Container(
+              decoration: SpgTokens.cardDecoration,
+              padding: const EdgeInsets.all(SpgTokens.margin),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Reviews', style: SpgTokens.headingSmall),
+                  const SizedBox(height: SpgTokens.gapSmall),
+                  Text(
+                    person.rating == null
+                        ? 'No rating yet.'
+                        : '★ ${person.ratingLabel} average rating · '
+                            '${person.tripsLabel}',
+                    style: SpgTokens.body,
+                  ),
+                  const SizedBox(height: SpgTokens.gapSmall),
+                  const Text(
+                    'No written reviews yet — reviews from completed '
+                    'trips will appear here.',
+                    style: SpgTokens.bodyMuted,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: SpgTokens.gapMedium),
+            Container(
+              decoration: SpgTokens.cardDecoration,
+              padding: const EdgeInsets.all(SpgTokens.margin),
+              child: Column(
+                children: [
+                  const Text(
+                    'Share this profile',
+                    style: SpgTokens.headingSmall,
+                  ),
+                  const SizedBox(height: SpgTokens.gapSmall),
+                  QrImageView(
+                    data: driverGuideProfileUrl(person),
+                    version: QrVersions.auto,
+                    size: 180,
+                    backgroundColor: SpgTokens.surface,
+                  ),
+                  const SizedBox(height: SpgTokens.gapSmall),
+                  const Text(
+                    'Scan to open this profile and leave a review.',
+                    style: SpgTokens.bodyMuted,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Public profile URL encoded in the share QR code. The PWA is
+/// served from app.spghospitality.com; the path matches the
+/// profile's kind.
+String driverGuideProfileUrl(DriverGuide person) {
+  final segment = person.isGuide ? 'guides' : 'drivers';
+  return 'https://app.spghospitality.com/$segment/${person.id}';
 }
 
 class _DetailCard extends StatelessWidget {

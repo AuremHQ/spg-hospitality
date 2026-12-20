@@ -8,6 +8,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { resolveHotelId } from '../../common/helpers/resolve-hotel';
+import { sameDay } from '../../common/utils/date.util';
 import { Hotel } from '../../database/entities/hotel.entity';
 import { HotelBooking } from '../../database/entities/hotel-booking.entity';
 import { Room } from '../../database/entities/room.entity';
@@ -217,13 +218,13 @@ export class RoomsService {
       where: { roomId: room.id, date: In(dates) },
     });
     for (const date of dates) {
-      const row = rows.find((a) => a.date === date);
+      const row = rows.find((a) => sameDay(a.date, date));
       if (!row || row.roomsFree < roomsRequested) {
         throw new NotFoundException('That room is not available on those dates.');
       }
     }
     const dailyRates = dates.map((date) => {
-      const row = rows.find((a) => a.date === date);
+      const row = rows.find((a) => sameDay(a.date, date));
       return row?.priceForDate ?? room.pricePerNight;
     });
     const price = computeStayPrice(dailyRates, roomsRequested);

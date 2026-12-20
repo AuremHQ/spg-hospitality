@@ -75,6 +75,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Cancel booking'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel booking'));
       await tester.pumpAndSettle();
 
@@ -83,7 +85,7 @@ void main() {
         find.text('Free until 2 days before check-in.'),
         findsNWidgets(2),
       );
-      await tester.tap(find.text('Cancel booking').last());
+      await tester.tap(find.text('Cancel booking').last);
       await tester.pumpAndSettle();
 
       expect(find.text('Hotel booking cancelled'), findsOneWidget);
@@ -116,6 +118,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('I paid'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('I paid'));
       await tester.pumpAndSettle();
 
@@ -123,7 +127,7 @@ void main() {
       expect(find.text('Total for your stay'), findsOneWidget);
       expect(find.text('₹7840'), findsOneWidget);
       expect(
-        find.textContaining('scan the hotel\'s own QR code'),
+        find.textContaining('scanning the hotel\'s own QR code'),
         findsOneWidget,
       );
     });

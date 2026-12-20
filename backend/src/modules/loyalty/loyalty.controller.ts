@@ -4,7 +4,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
-import type { RecordReferralDto, RewardReferralDto } from './dto/loyalty.dto';
+import { RecordReferralDto, RewardReferralDto } from './dto/loyalty.dto';
 import { LoyaltyService } from './loyalty.service';
 
 /** Referral-only loyalty — blueprint §14 item 12 (no points currency). */
