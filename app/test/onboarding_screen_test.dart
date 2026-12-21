@@ -357,10 +357,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Verified'), findsNothing);
-      final continueButton = tester.widget<ElevatedButton>(
-        find.widgetWithText(ElevatedButton, 'Continue'),
-      );
-      expect(continueButton.onPressed, isNull);
+      // No dead Continue button while waiting for approval — it
+      // looked broken. The note and Back button are the way out.
+      expect(find.text('Continue'), findsNothing);
       expect(find.text('Back to roles'), findsOneWidget);
     });
   });
