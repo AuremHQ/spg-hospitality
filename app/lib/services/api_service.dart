@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,8 +33,14 @@ import 'walkin_api.dart';
 
 /// REST client for the SPG NestJS backend.
 ///
-/// Base URL comes from `--dart-define API_BASE_URL` and defaults to the
-/// local dev backend. The backend serves everything under `/api/v1`.
+/// Base URL comes from `--dart-define API_BASE_URL` when given.
+/// Otherwise the deployed PWA calls its OWN origin (`<origin>/api/v1`):
+/// Aurem Deploy serves the frontend and the NestJS backend from the
+/// same host, so register/login work on whatever domain the app is
+/// opened from. The old default (`api.spghospitality.com`) has no DNS
+/// record, so every register/login call died before it reached the
+/// backend — the PIN form never completed and Continue stayed off.
+/// Local dev pages fall back to the local backend on port 3000.
 ///
 /// Storage decision: tokens are kept in `shared_preferences` (not
 /// `flutter_secure_storage`) — this is a web-first PWA and secure storage
@@ -56,12 +63,32 @@ class ApiService
 
   static final ApiService instance = ApiService._();
 
-  static const String _defaultBaseUrl = 'https://api.spghospitality.com/api/v1'; // override locally: --dart-define API_BASE_URL=http://localhost:3000/api/v1
+  static const String _localDevBaseUrl = 'http://localhost:3000/api/v1';
 
-  static String get baseUrl {
-    const defined = String.fromEnvironment('API_BASE_URL');
-    return defined.isNotEmpty ? defined : _defaultBaseUrl;
+  /// Pure resolver so the rule is unit-testable without a browser.
+  /// [defined] is the `--dart-define API_BASE_URL` value (may be
+  /// empty); [pageUri] is the page the PWA was opened from.
+  static String resolveBaseUrl({String defined = '', Uri? pageUri}) {
+    final trimmed = defined.trim();
+    if (trimmed.isNotEmpty) {
+      return trimmed.endsWith('/')
+          ? trimmed.substring(0, trimmed.length - 1)
+          : trimmed;
+    }
+    if (pageUri != null &&
+        (pageUri.scheme == 'http' || pageUri.scheme == 'https') &&
+        pageUri.host.isNotEmpty &&
+        pageUri.host != 'localhost' &&
+        pageUri.host != '127.0.0.1') {
+      return '${pageUri.origin}/api/v1';
+    }
+    return _localDevBaseUrl;
   }
+
+  static String get baseUrl => resolveBaseUrl(
+        defined: const String.fromEnvironment('API_BASE_URL'),
+        pageUri: kIsWeb ? Uri.base : null,
+      );
 
   static const Duration _timeout = Duration(seconds: 5);
   static const int _maxAttempts = 3; // 1 try + 2 retries

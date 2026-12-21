@@ -716,21 +716,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       const SizedBox(height: SpgTokens.gapMedium),
                       Text(_saveNote!, style: SpgTokens.bodyMuted),
                     ],
-                    const SizedBox(height: SpgTokens.gapLarge),
-                    ElevatedButton(
-                      onPressed:
-                          _registered && !_saving ? _continue : null,
-                      child: _saving
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: SpgTokens.surface,
-                              ),
-                            )
-                          : const Text('Continue'),
-                    ),
+                    // Partners waiting for approval get the note and
+                    // Back button above — no dead Continue button that
+                    // looks broken. Continue is for guests who just
+                    // registered (and stays visible-but-disabled
+                    // before the PIN is set, with the hint below).
+                    if (!_pendingApproval) ...[
+                      const SizedBox(height: SpgTokens.gapLarge),
+                      ElevatedButton(
+                        onPressed:
+                            _registered && !_saving ? _continue : null,
+                        child: _saving
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: SpgTokens.surface,
+                                ),
+                              )
+                            : const Text('Continue'),
+                      ),
+                    ],
                     if (!_registered && !_pendingApproval) ...[
                       const SizedBox(height: SpgTokens.gapSmall),
                       const Text(
