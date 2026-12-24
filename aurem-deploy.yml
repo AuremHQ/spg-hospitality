@@ -37,12 +37,15 @@
 #    A Postgres database + Redis for SPG must exist on the VPS first.
 frontend:
   dir: app
-  # The frontend build also compiles backend/admin and copies it into
-  # build/web/admin, so admin-only changes must rebuild the frontend
-  # (deployer #138). Without this, /admin shipped stale (Dec 24).
+  # The frontend build (app/package.json `npm run build`, single source
+  # so a dashboard build_command override cannot skip it) also compiles
+  # backend/admin and copies it into build/web/admin, failing if
+  # admin/index.html is missing. Admin-only changes must rebuild the
+  # frontend (deployer #138). Dec 24: /admin shipped Flutter home
+  # because the copy lived only in this file's build command.
   watch_paths:
     - backend/admin
-  build: python3 tool/decode_assets.py && flutter build web --release && cd ../backend/admin && npm ci && npm run build && mkdir -p ../../app/build/web/admin && cp -r dist/. ../../app/build/web/admin/
+  build: npm run build
   output: build/web
 backend:
   dir: backend
