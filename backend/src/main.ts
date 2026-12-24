@@ -11,6 +11,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { PinoLoggerService } from './common/logger';
+import { corsOrigins } from './common/cors-origins';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -45,7 +46,7 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new LoggingInterceptor(), new TransformInterceptor());
   app.enableCors({
-    origin: [config.get<string>('app.appUrl') ?? '', 'http://localhost:3000'].filter(Boolean),
+    origin: corsOrigins(config.get<string>('app.appUrl')),
     credentials: true,
   });
 
