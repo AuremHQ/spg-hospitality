@@ -1,9 +1,9 @@
 {
-  "description": "SPG Hospitality Flutter PWA + admin panel. Aurem Deploy may run this npm build directly (dashboard override) instead of aurem-deploy.yml, so this script is the single source: decode assets, Flutter web, build backend/admin, copy it into build/web/admin, and fail if admin/index.html is missing (Dec 24: /admin shipped Flutter home because admin copy lived only in the yml command). Zero npm dependencies; do NOT add any.",
+  "description": "SPG Hospitality Flutter PWA + admin panel. Single source for the frontend build: aurem-deploy.yml runs `npm run build` and the dashboard build_command override must also be `npm run build` (Dec 24: a stale flutter-only dashboard override silently won over the yml and /admin shipped the Flutter home). Decode assets, Flutter web (same flutter path fallback + dart-define the old override used), build backend/admin with devDependencies included (NODE_ENV=production otherwise skips @types/react/vite and tsc fails), copy it into build/web/admin, fail if admin/index.html is missing. Zero npm dependencies; do NOT add any.",
   "name": "spg-hospitality-app",
   "private": true,
   "scripts": {
-    "build": "python3 tool/decode_assets.py && flutter build web --release && cd ../backend/admin && npm ci && npm run build && mkdir -p ../../app/build/web/admin && cp -r dist/. ../../app/build/web/admin/ && test -f ../../app/build/web/admin/index.html"
+    "build": "python3 tool/decode_assets.py && (test -x $HOME/flutter/bin/flutter || cp -a /opt/flutter $HOME/flutter) && PUB_CACHE=$HOME/.pub-cache $HOME/flutter/bin/flutter build web --release --dart-define=API_BASE_URL=https://spg.deploy.auremcto.com/api/v1 && cd ../backend/admin && npm ci --include=dev --no-audit --no-fund && npm run build && mkdir -p ../../app/build/web/admin && cp -r dist/. ../../app/build/web/admin/ && test -f ../../app/build/web/admin/index.html"
   },
   "version": "0.1.0"
 }

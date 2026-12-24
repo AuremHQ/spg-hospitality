@@ -37,17 +37,20 @@
 #    A Postgres database + Redis for SPG must exist on the VPS first.
 frontend:
   dir: app
-  # The frontend build (app/package.json `npm run build`, single source
-  # so a dashboard build_command override cannot skip it) also compiles
-  # backend/admin and copies it into build/web/admin, failing if
-  # admin/index.html is missing. Admin-only changes must rebuild the
-  # frontend (deployer #138). Dec 24: /admin shipped Flutter home
-  # because the copy lived only in this file's build command.
+  # The frontend build is app/package.json `npm run build` (single
+  # source): Flutter web + backend/admin compiled and copied into
+  # build/web/admin, failing if admin/index.html is missing.
+  # WARNING Dec 24: a dashboard build_command override WINS over this
+  # file (deployer projects.py precedence override > yml > default).
+  # SPG's stale flutter-only override shipped /admin as Flutter home
+  # through PR #8/#9/#10. The dashboard override for this project
+  # must be exactly `npm run build` (or empty). Admin-only changes
+  # must rebuild the frontend (deployer #138 watch_paths).
   watch_paths:
     - backend/admin
   build: npm run build
   output: build/web
 backend:
   dir: backend
-  start: npm ci && npm run build && npm run migration:run && PORT={port} node dist/main
+  start: npm ci --include=dev --no-audit --no-fund && npm run build && npm run migration:run && PORT={port} node dist/main
   health_path: /api/v1/health/ready
