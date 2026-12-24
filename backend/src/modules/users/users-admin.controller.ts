@@ -29,6 +29,14 @@ export class UsersAdminController {
     private readonly auth: AuthService,
   ) {}
 
+  @Get('users')
+  async listUsers(
+    @Query('role') role?: string,
+    @Query('status') status?: string,
+  ): Promise<ReturnType<UsersService['listAllUsersForAdmin']>> {
+    return this.users.listAllUsersForAdmin(role, status);
+  }
+
   @Get('partners')
   async listPartners(
     @Query('status') status?: string,

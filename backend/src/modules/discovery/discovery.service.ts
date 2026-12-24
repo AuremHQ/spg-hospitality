@@ -9,6 +9,11 @@ import { Restaurant } from '../../database/entities/restaurant.entity';
 import { SetMenuDish } from '../../database/entities/set-menu-dish.entity';
 import { RestaurantTable } from '../../database/entities/table.entity';
 import type { ListRestaurantsDto } from './dto/list-restaurants.dto';
+import type {
+  CreateMenuItemDto,
+  CreateRestaurantDto,
+  UpdateRestaurantDto,
+} from './dto/admin-restaurant.dto';
 import { isOpenAt } from './logic/open-now';
 import { sortByDistance } from './logic/proximity';
 import type { OperatingHoursRow } from './logic/types';
@@ -333,6 +338,50 @@ export class DiscoveryService {
     const menu = await this.menus.findOne({ where: { id } });
     if (!menu) throw new NotFoundException(`Menu ${id} not found`);
     menu.status = 'approved';
+    return this.menus.save(menu);
+  }
+
+  /** Super-admin adds a restaurant directly — live (approved) at once. */
+  async createRestaurantForAdmin(dto: CreateRestaurantDto): Promise<Restaurant> {
+    const restaurant = this.restaurants.create({ ...dto, status: 'approved' });
+    const saved = await this.restaurants.save(restaurant);
+    this.logger.log(`Restaurant ${saved.id} created by admin`);
+    return saved;
+  }
+
+  async updateRestaurantForAdmin(
+    id: string,
+    dto: UpdateRestaurantDto,
+  ): Promise<Restaurant> {
+    const restaurant = await this.restaurants.findOne({ where: { id } });
+    if (!restaurant) throw new NotFoundException(`Restaurant ${id} not found`);
+    Object.assign(restaurant, dto);
+    return this.restaurants.save(restaurant);
+  }
+
+  /** Super-admin adds a priced menu item — live (approved) at once. */
+  async createMenuItemForAdmin(
+    restaurantId: string,
+    dto: CreateMenuItemDto,
+  ): Promise<Menu> {
+    const restaurant = await this.restaurants.findOne({
+      where: { id: restaurantId },
+    });
+    if (!restaurant) {
+      throw new NotFoundException(`Restaurant ${restaurantId} not found`);
+    }
+    const menu = this.menus.create({
+      restaurantId,
+      name: dto.name,
+      description: dto.description,
+      price: dto.price,
+      type: dto.type ?? 'a_la_carte',
+      category: dto.category ?? 'food',
+      veg: dto.veg,
+      photoUrl: dto.photoUrl,
+      available: true,
+      status: 'approved',
+    });
     return this.menus.save(menu);
   }
 

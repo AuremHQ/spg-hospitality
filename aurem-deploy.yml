@@ -37,7 +37,7 @@
 #    A Postgres database + Redis for SPG must exist on the VPS first.
 frontend:
   dir: app
-  build: python3 tool/decode_assets.py && flutter build web --release
+  build: python3 tool/decode_assets.py && flutter build web --release && cd ../backend/admin && npm ci && npm run build && mkdir -p ../../app/build/web/admin && cp -r dist/. ../../app/build/web/admin/
   output: build/web
 backend:
   dir: backend
