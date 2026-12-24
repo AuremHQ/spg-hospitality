@@ -1,1 +1,9 @@
-{"description":"SPG Hospitality Flutter PWA — deploy shim only. Aurem Deploy's pipeline always runs `npm ci` / `npm install` in the frontend dir before the build command, and fails when no package.json exists. This file has zero dependencies so that step succeeds; the real build is Flutter (see aurem-deploy.yml). Do NOT add npm dependencies here.","name":"spg-hospitality-app","private":true,"scripts":{"build":"flutter build web --release"},"version":"0.1.0"}
+{
+  "description": "SPG Hospitality Flutter PWA + admin panel. Aurem Deploy may run this npm build directly (dashboard override) instead of aurem-deploy.yml, so this script is the single source: decode assets, Flutter web, build backend/admin, copy it into build/web/admin, and fail if admin/index.html is missing (Dec 24: /admin shipped Flutter home because admin copy lived only in the yml command). Zero npm dependencies; do NOT add any.",
+  "name": "spg-hospitality-app",
+  "private": true,
+  "scripts": {
+    "build": "python3 tool/decode_assets.py && flutter build web --release && cd ../backend/admin && npm ci && npm run build && mkdir -p ../../app/build/web/admin && cp -r dist/. ../../app/build/web/admin/ && test -f ../../app/build/web/admin/index.html"
+  },
+  "version": "0.1.0"
+}
