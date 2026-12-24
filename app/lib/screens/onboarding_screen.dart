@@ -721,7 +721,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     // looks broken. Continue is for guests who just
                     // registered (and stays visible-but-disabled
                     // before the PIN is set, with the hint below).
-                    if (!_pendingApproval) ...[
+                    if (_registered && !_pendingApproval) ...[
                       const SizedBox(height: SpgTokens.gapLarge),
                       ElevatedButton(
                         onPressed:
@@ -736,14 +736,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 ),
                               )
                             : const Text('Continue'),
-                      ),
-                    ],
-                    if (!_registered && !_pendingApproval) ...[
-                      const SizedBox(height: SpgTokens.gapSmall),
-                      const Text(
-                        'Set your PIN above to continue.',
-                        style: SpgTokens.caption,
-                        textAlign: TextAlign.center,
                       ),
                     ],
                     const SizedBox(height: SpgTokens.gapLarge),
