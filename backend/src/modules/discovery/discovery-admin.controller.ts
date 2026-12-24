@@ -1,9 +1,14 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { DiscoveryService } from './discovery.service';
 import { RejectDto } from './dto/reject.dto';
+import {
+  CreateMenuItemDto,
+  CreateRestaurantDto,
+  UpdateRestaurantDto,
+} from './dto/admin-restaurant.dto';
 
 /**
  * Admin approval queues — super_admin only (Phase 0 JWT + RolesGuard).
@@ -21,6 +26,29 @@ export class DiscoveryAdminController {
     @Query('status') status?: string,
   ): Promise<ReturnType<DiscoveryService['listRestaurantsForAdmin']>> {
     return this.discovery.listRestaurantsForAdmin(status);
+  }
+
+  @Post('restaurants')
+  async createRestaurant(
+    @Body() body: CreateRestaurantDto,
+  ): Promise<ReturnType<DiscoveryService['createRestaurantForAdmin']>> {
+    return this.discovery.createRestaurantForAdmin(body);
+  }
+
+  @Patch('restaurants/:id')
+  async updateRestaurant(
+    @Param('id') id: string,
+    @Body() body: UpdateRestaurantDto,
+  ): Promise<ReturnType<DiscoveryService['updateRestaurantForAdmin']>> {
+    return this.discovery.updateRestaurantForAdmin(id, body);
+  }
+
+  @Post('restaurants/:id/menus')
+  async createMenuItem(
+    @Param('id') id: string,
+    @Body() body: CreateMenuItemDto,
+  ): Promise<ReturnType<DiscoveryService['createMenuItemForAdmin']>> {
+    return this.discovery.createMenuItemForAdmin(id, body);
   }
 
   @Post('restaurants/:id/approve')

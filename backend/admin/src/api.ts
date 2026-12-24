@@ -288,8 +288,11 @@ export async function approveCommission(id: string): Promise<unknown> {
 }
 
 /** Super admin only: the configured commission rate — display only. */
-export async function getCommissionSettings(): Promise<CommissionSettings> {
-  return request<CommissionSettings>('/commissions/settings');
+export async function getCommissionSettings(): Promise<
+  CommissionSettingsLive & CommissionSettings
+> {
+  const data = await request<CommissionSettingsLive>('/commissions/settings');
+  return { ...data, commissionRate: data.rate ?? null };
 }
 
 /**
@@ -1227,4 +1230,73 @@ export async function expireOffer(restaurantId: string, id: string): Promise<Off
     `/restaurants/${encodeURIComponent(restaurantId)}/offers/${encodeURIComponent(id)}/expire`,
     { method: 'POST' },
   );
+}
+
+/** Admin manage: add restaurant/menu, all users, settings. */
+export interface CreateRestaurantInput {
+  name: string;
+  address: string;
+  cuisine?: string;
+  priceForTwo?: number;
+  phone?: string;
+  qrImageUrl?: string;
+}
+
+export async function createRestaurant(
+  input: CreateRestaurantInput,
+): Promise<Restaurant> {
+  return request<Restaurant>('/admin/restaurants', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export interface CreateMenuItemInput {
+  name: string;
+  price: number;
+  description?: string;
+  veg?: boolean;
+}
+
+export async function createMenuItem(
+  restaurantId: string,
+  input: CreateMenuItemInput,
+): Promise<Menu> {
+  return request<Menu>(
+    `/admin/restaurants/${encodeURIComponent(restaurantId)}/menus`,
+    { method: 'POST', body: JSON.stringify(input) },
+  );
+}
+
+export interface AdminUser {
+  id: string;
+  name: string | null;
+  phone: string | null;
+  email: string | null;
+  role: string;
+  status: string;
+  companyName: string | null;
+  vehicleReg: string | null;
+  createdAt: string;
+}
+
+export async function listAllUsers(role?: string): Promise<AdminUser[]> {
+  const suffix = role ? `?role=${encodeURIComponent(role)}` : '';
+  return request<AdminUser[]>(`/admin/users${suffix}`);
+}
+
+export interface CommissionSettingsLive {
+  rate: number;
+  note?: string;
+  remittancePeriod?: string;
+}
+
+export async function updateCommissionSettings(input: {
+  rate?: number;
+  remittancePeriod?: string;
+}): Promise<CommissionSettingsLive> {
+  return request<CommissionSettingsLive>('/commissions/settings', {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
 }

@@ -29,10 +29,16 @@ async function bootstrap(): Promise<void> {
 
   app.setGlobalPrefix('api/v1');
   app.useWebSocketAdapter(new IoAdapter(app));
-  // Phase 0 admin: a static super-admin login page at /admin.
-  // The React admin (admin/src) is built in Phase 4 and replaces it.
+  // Admin panel at /admin: the Vite-built React panel (admin/dist) when
+  // present, else the Phase 0 static login page. On the app domain the
+  // same build is copied into the Flutter web output (aurem-deploy.yml),
+  // because only /api reaches this backend there.
+  const adminDist = join(__dirname, '..', 'admin', 'dist');
   const adminStatic = join(__dirname, '..', 'admin', 'static');
-  if (existsSync(join(adminStatic, 'login.html'))) {
+  if (existsSync(join(adminDist, 'index.html'))) {
+    app.useStaticAssets(adminDist, { prefix: '/admin' });
+    logger.log('Admin panel served at /admin');
+  } else if (existsSync(join(adminStatic, 'login.html'))) {
     app.useStaticAssets(adminStatic, { prefix: '/admin' });
     logger.log('Admin login served at /admin/login.html');
   }

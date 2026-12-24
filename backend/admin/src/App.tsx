@@ -42,6 +42,7 @@ import PooledNumbersView from './components/PooledNumbersView';
 import ReviewsModeration from './components/ReviewsModeration';
 import WalkinQueue from './components/WalkinQueue';
 import LaunchReadiness from './components/LaunchReadiness';
+import { AddRestaurantForm, SettingsView, UsersList } from './components/AdminManage';
 import { styles } from './styles';
 
 /**
@@ -55,7 +56,7 @@ import { styles } from './styles';
  * only. Users / Companies are later-phase screens — no dead sidebar
  * entries for them yet.
  */
-type Section = 'restaurants' | 'menus' | 'bookings' | 'hotels' | 'hotel-bookings' | 'rooms' | 'commissions' | 'remittances' | 'payments' | 'calls' | 'numbers' | 'reviews' | 'walkins' | 'launch' | 'drivers' | 'reports' | 'disputes' | 'templates' | 'analytics' | 'handicrafts' | 'offers';
+type Section = 'restaurants' | 'menus' | 'bookings' | 'hotels' | 'hotel-bookings' | 'rooms' | 'commissions' | 'remittances' | 'payments' | 'calls' | 'numbers' | 'reviews' | 'walkins' | 'launch' | 'drivers' | 'reports' | 'disputes' | 'templates' | 'analytics' | 'handicrafts' | 'offers' | 'users' | 'settings';
 
 const SUPER_ADMIN_SECTIONS: { key: Section; label: string }[] = [
   { key: 'restaurants', label: 'Restaurants' },
@@ -78,6 +79,8 @@ const SUPER_ADMIN_SECTIONS: { key: Section; label: string }[] = [
   { key: 'analytics', label: 'Analytics' },
   { key: 'handicrafts', label: 'Handicrafts' },
   { key: 'offers', label: 'Offers' },
+  { key: 'users', label: 'Users' },
+  { key: 'settings', label: 'Settings' },
   { key: 'launch', label: 'Launch readiness' },
 ];
 
@@ -213,8 +216,15 @@ export default function App(): ReactElement {
         ))}
       </div>
 
-      {section === 'restaurants' ? (
-        <RestaurantQueue />
+      {section === 'users' ? (
+        <UsersList />
+      ) : section === 'settings' ? (
+        <SettingsView />
+      ) : section === 'restaurants' ? (
+        <>
+          <AddRestaurantForm />
+          <RestaurantQueue />
+        </>
       ) : section === 'hotels' ? (
         <HotelsQueue />
       ) : section === 'menus' ? (

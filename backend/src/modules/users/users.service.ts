@@ -97,6 +97,15 @@ export class UsersService {
     return partners.map((partner) => this.toPartnerSummary(partner));
   }
 
+  /** Every user (guests included) for the admin Users screen. Safe fields only. */
+  async listAllUsersForAdmin(role?: string, status?: string): Promise<PartnerSummary[]> {
+    const where: FindOptionsWhere<User> = {};
+    if (role) where.role = role;
+    if (status) where.status = status;
+    const users = await this.users.find({ where, order: { createdAt: 'DESC' } });
+    return users.map((user) => this.toPartnerSummary(user));
+  }
+
   async approvePartner(id: string): Promise<PartnerSummary> {
     const partner = await this.findPartner(id);
     partner.status = 'active';
