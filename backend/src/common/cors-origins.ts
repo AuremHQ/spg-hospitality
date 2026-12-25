@@ -6,7 +6,10 @@ export const SPG_CORS_ORIGINS: readonly string[] = [
   'https://app.spghospitality.com',
   'https://spghospitality.com',
   'https://www.spghospitality.com',
+  'https://admin.spghospitality.com',
+  'https://www.admin.spghospitality.com',
   'https://spg.deploy.auremcto.com',
+  'https://spg-admin.deploy.auremcto.com',
   'http://localhost:3000',
 ];
 
