@@ -13,6 +13,16 @@ export const SPG_CORS_ORIGINS: readonly string[] = [
   'http://localhost:3000',
 ];
 
-export function corsOrigins(appUrl?: string): string[] {
-  return [...new Set([appUrl ?? '', ...SPG_CORS_ORIGINS].filter(Boolean))];
+export function corsOrigins(
+  ...configured: (string | undefined)[]
+): string[] {
+  // Config values are string | undefined; filtering here (with a type
+  // guard) keeps undefined out of the CORS origin list. Building the
+  // list inline in main.ts with a ternary around a second config.get()
+  // call does not narrow the type and fails the TypeScript build, which
+  // left the deploy health gate waiting on a backend that never starts.
+  const extra = configured.filter(
+    (origin): origin is string => Boolean(origin),
+  );
+  return [...new Set([...extra, ...SPG_CORS_ORIGINS])];
 }
