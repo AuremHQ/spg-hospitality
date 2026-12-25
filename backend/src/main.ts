@@ -52,19 +52,19 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new LoggingInterceptor(), new TransformInterceptor());
   app.enableCors({
-    origin: [
-      ...corsOrigins(config.get<string>('app.appUrl')),
-      ...(config.get<string>('app.adminUrl')
-        ? [config.get<string>('app.adminUrl')]
-        : []),
-    ],
+    origin: corsOrigins(
+      config.get<string>('app.appUrl'),
+      config.get<string>('app.adminUrl'),
+    ),
     credentials: true,
   });
 
   const port = config.get<number>('app.port') ?? 3000;
-await app.listen(port);
-logger.log(`SPG Hospitality backend listening on port ${port}`);
-logger.log(`PWA: ${config.get<string>('app.appUrl')} — API: ${config.get<string>('app.apiUrl')}`);
+  await app.listen(port);
+  logger.log(`SPG Hospitality backend listening on port ${port}`);
+  logger.log(
+    `PWA: ${config.get<string>('app.appUrl')} — API: ${config.get<string>('app.apiUrl')}`,
+  );
 }
 
 void bootstrap();
